@@ -843,8 +843,8 @@ dirJSON('Original post by @'+hd(p.a)+': "'+p.t+'"\nComments:\n'+thread+'\nWrite 
 function ambientBanter(){const c=S.feed.slice(0,6).filter(p=>p.replies.some(r=>r.a!=='me'));if(c.length)banterOn(R(c),1);}
 const AUTO={Luffy:["Oi!! I'm bored! Come hang out on the ship!","Sanji hid the meat again... help me find it!","Shishishi! I just caught a huge fish!"],Zoro:["Where are you? I found a cool sword shop. I think.","Training. Don't distract me.","Nami says I owe her. Again."],Sanji:["I'm making dinner tonight. Don't be late.","Did you eat today? Eat properly.","If you see Nami-swan, tell her I said hi~"],Nami:["Your numbers are going up. Don't spend it all.","A storm is coming. Stay safe.","Reminder: my 30% is due."],Usopp:["I just met a giant sea monster. Hero stuff.","Don't tell Luffy, but I'm scared of tonight's storm.","I'm working on a new invention!"],Akainu:["Your activity is under review.","Watch your words. The fleet is listening.","Absolute Justice sees all."],Shanks:["Hahaha! Care for a drink sometime?","The sea's calm today. Enjoy it.","Don't let the world change you."],Law:["Room. Don't be alone out there.","Your heart rate is probably unhealthy. Rest.","Interesting posts lately."],Hancock:["Is Luffy well? ...Never mind, I don't care about you.","I am the most beautiful woman. Remember that.","Tell Luffy I said hello."],Garp:["Buwahaha! Eat your rice crackers!","Kids these days...","I'm not supposed to talk to pirates. Anyway, how are you?"],Smoker:["I'm still watching you.","Stop causing trouble.","Don't make me chase you."],Sabo:["Stay free out there.","The Revolutionary Army sends greetings.","Need anything? I got your back."],Kid:["You call that a post? Weak.","Let's fight sometime.","Luffy's rival? I'm better."]};
 const PAIRS=[[['Zoro','Oi cook, did you hide my sake?'],['Sanji','Who would steal sake from a marimo like you?!'],['Luffy','MEAT!! Who has meat?!']],[['Nami','Whoever spent 5,000 Berries on cola owes me interest.'],['Franky','SUUUPER! That was research!'],['Nami','Franky!!']],[['Usopp','I saw a Sea King as big as an island today!'],['Chopper','Really?! Wow!'],['Zoro','He lies.']],[['Brook','Yohoho! Anyone want a song? Skull joke!'],['Sanji','Brook, put on a shirt!! ...you have no skin. Fine.']],[['Robin','The Poneglyph here says dinner is late.'],['Luffy',"I'm starving!!"],['Sanji','Wait ten minutes!']],[['Jinbe','Steady waters ahead. Rest, everyone.'],['Luffy','Jinbe! Want some meat?']],[['Nami','Zoro, you were lost for six hours.'],['Zoro','The island moved.']]];
-function groupBanter(){const pr=R(PAIRS);pr.forEach((x,i)=>setTimeout(()=>{S.dms.group.push({a:x[0],t:x[1],ts:Date.now(),sc:null});if(!(cur===2&&dmOpen&&dmTh==='group'))S.unread.group=true;if(i===0)toast('\uD83D\uDC0C The crew is chatting in the group chat');save();updDot();if(cur===2)renderDM();},i*1800));}
-function autoLocal(){if(Math.random()<.4){groupBanter();return;}const k=R(Object.keys(AUTO));dm(k.toLowerCase(),k,R(AUTO[k]),Math.random()<.3?R(['haki','banquet','ship','poster']):null,Math.random()<.25);}
+function groupBanter(){if(Math.random()<.35){const recall=npcDMRecall('group');if(recall){dm('group',recall.a,recall.t);return;}}const pr=R(PAIRS);pr.forEach((x,i)=>setTimeout(()=>{S.dms.group.push({a:x[0],t:x[1],ts:Date.now(),sc:null});if(!(cur===2&&dmOpen&&dmTh==='group'))S.unread.group=true;if(i===0)toast('\uD83D\uDC0C The crew is chatting in the group chat');save();updDot();if(cur===2)renderDM();},i*1800));}
+function autoLocal(){if(Math.random()<.4){groupBanter();return;}const k=R(Object.keys(AUTO));const th=k.toLowerCase();const recall=Math.random()<.62?npcDMRecall(th):null;if(recall){dm(th,recall.a,recall.t);return;}dm(th,k,R(AUTO[k]),Math.random()<.3?R(['haki','banquet','ship','poster']):null,Math.random()<.25);}
 function autoChatAI(){const recent=S.feed.filter(p=>p.a==='me').slice(0,3).map(p=>p.t).join(' | ');
 dirJSON('Write ONE spontaneous message from a One Piece character to the player in the Den Den Mushi chat, as if they felt like texting. Make it feel alive: react to recent player posts ('+(recent||'none yet')+'), the world, or random banter. Pick the character that fits (crew, Marines, rivals). JSON {"from":"Zoro","text":"...","group":false,"photo":null or one of "haki","banquet","ship","poster"}. Set group true if it belongs in the Straw Hat group chat.')
 .then(d=>{const k=String(d.from||'').toLowerCase();const canon=HANDLE[k]||cleanH(d.from);if(!canon||!d.text)throw new Error('bad');const th=(!d.group&&DMT[k])?k:'group';const sc=['haki','banquet','ship','poster'].includes(d.photo)?d.photo:null;dm(th,canon,String(d.text).slice(0,300),sc);}).catch(()=>autoLocal());}
@@ -1531,7 +1531,60 @@ function onboard(){openM('<h3>\uD83C\uDFF4\u200D\u2620\uFE0F Welcome to Grand Li
 const LEAD_F=['Honestly,','Real talk,','Between us,','If you ask me,','Okay, so,','Hmm,'],TAIL_F=['That is my take.','Trust me on that.','Think about it.','Simple as that.'];
 const LEAD_H=['Hmph.','Listen well.','Understand this:','Know your place.','Hear me.'],TAIL_H=['Remember it.','Do not forget.','That is all.','Do not test me.'];
 function lcFirst(s){return (/^[A-Z][A-Z]|^I[ ']|^\{/.test(s))?s:s.charAt(0).toLowerCase()+s.slice(1);}
-function relAdj(h,d){S.rel=S.rel||{};S.rel[h]=clamp((S.rel[h]||0)+d,-100,100);if(S.rel[h]>=20&&C[h]&&!HOSTILE.includes(h)&&!(S.friends||[]).includes(h)&&!(S.freqs||[]).includes(h)&&(S.freqs||[]).length<5){S.freqs=S.freqs||[];S.freqs.push(h);toast('\uD83E\uDD1D <b>'+esc(nm(h))+'</b> sent you a friend request');}}
+/* GPT_ADDED_START_BATCH_34: NPC DM memory and relationship progression. */
+const GPT_DM_MEMORY_34={
+food:["You mentioned food before. Sanji has been acting like he is planning a whole menu around that conversation.","Luffy still remembers the food discussion. He has asked about it more than once.","That food topic came up again at dinner. The crew somehow turned it into a debate."],
+fight:["I remember you bringing up fighting. Zoro has been training since that conversation.","You asked about strength before. The crew still argues over who would win.","That challenge you mentioned is still being discussed around the ship."],
+dream:["You told us about your dream. I have not forgotten it.","You mentioned what you want to achieve. Keep moving toward it, one step at a time.","I was thinking about the goal you shared earlier. It sounded important to you."],
+friend:["You talked about friendship before. The crew took that one seriously.","I remember our conversation about trust. Actions matter more than big promises.","That conversation about your friends stayed with me."],
+music:["You brought up music earlier. Brook has been trying to turn it into a new song.","I remember the music talk. Brook says the crew has terrible rhythm.","That song topic came back during practice today."],
+treasure:["You mentioned treasure before. Nami suddenly became very interested in that conversation.","I remember your treasure plans. Keep the map somewhere safe this time.","The crew brought up that treasure discussion again."],
+island:["You asked about islands earlier. Robin found another place worth researching.","I remember the island you mentioned. The log pose has been acting strange again.","That island conversation came back when we checked the route."],
+work:["You mentioned work and responsibilities before. Remember to take breaks too.","I remember you had a lot going on. One step at a time is still progress.","You told us about your busy day. The crew hopes things are easier now."],
+fear:["You shared what was worrying you earlier. You do not have to solve everything at once.","I remember that concern you brought up. The crew is here to listen.","That sounded important when you told me. Has it been any easier lately?"],
+game:["You were talking about the game earlier. The crew wants to hear how it turned out.","I remember your challenge. Did you manage to make progress?","That game topic came up again. Luffy still does not understand the rules."],
+plan:["You told me about your plan. I have been wondering how it is going.","I remember the strategy you shared. Did anything change since then?","The crew was discussing your plan. They have a few ideas of their own."],
+weather:["You mentioned the weather earlier. The sea has been unpredictable today too.","I remember that weather conversation. Keep an eye on the sky out there.","The weather topic came up again while we were checking the route."],
+love:["I remember you talking about someone important to you. Hope things are going well.","You mentioned your feelings earlier. Take your time and be honest with yourself.","That conversation mattered to you. I have not brushed it aside."],
+bounty:["You asked about your bounty before. The newspaper crew is still watching your numbers.","I remember your bounty goal. Every post seems to get the reporters excited.","Your wanted poster came up in the group chat again."],
+pirateking:["You talked about becoming Pirate King earlier. That is a huge dream.","I remember the Pirate King conversation. Big goals need steady steps.","The crew brought up your ambition again. Luffy got very loud about it."],
+help:["You asked for help earlier. Did the advice make things any clearer?","I remember you needed a hand with something. You can tell me how it went.","That problem you mentioned is still on my mind. Any progress?"],
+secret:["You trusted me with that topic earlier. I will not turn it into gossip.","I remember what you said. Some things deserve a little privacy.","That private conversation stays between us."],
+birthday:["I remember you mentioned a birthday. The crew is already arguing about the cake.","Your birthday topic came up again. Luffy volunteered to taste test everything.","I did not forget the birthday conversation. Nami is checking the budget."],
+thanks:["You thanked me earlier. I meant what I said. You are welcome.","I remember your kind message. It was good hearing from you.","You do not have to keep thanking me. I was glad to help."],
+bored:["You said you were bored earlier. The crew has probably created three new problems by now.","I remember you wanted something to do. There is never a quiet day on this ship.","Still looking for something interesting? The sea usually provides."]
+};
+function npcDMRecall(th){
+ const hist=S.dms[th]||[];
+ const mine=hist.filter(m=>m.a==='me');
+ if(!mine.length)return null;
+ const last=mine[mine.length-1],info=analyze(last.t||'');
+ const topic=(info.intents||[]).find(k=>GPT_DM_MEMORY_34[k])||(info.topics||[]).find(k=>GPT_DM_MEMORY_34[k]);
+ const pool=GPT_DM_MEMORY_34[topic];if(!pool)return null;
+ const prior=hist.filter(m=>m.a!=='me').slice(-1)[0];
+ if(prior&&Date.now()-prior.ts<45000)return null;
+ const h=th==='group'?R(['Luffy','Nami','Usopp','Sanji','Robin','Chopper','Franky','Brook','Jinbe']):nm2(th);
+ const affinity=(S.rel||{})[h]||0;let line=R(pool);
+ if(affinity>=50)line+=R([" I wanted to check in because we are friends."," You can always tell me how it is going."," I am rooting for you."]);
+ else if(affinity<=-20)line+=R([" Do not misunderstand. I just remembered it."," I am only asking because it came up again."," That is all I wanted to say."]);
+ return {a:h,t:line.slice(0,300),ts:Date.now()};
+}
+const GPT_REL_MILESTONES_34=[25,50,75,100];
+const GPT_REL_ACH_34=[
+ ['Open Den Den Mushi','Send 10 private or group messages',s=>Object.values(s.dms||{}).reduce((n,a)=>n+(a||[]).filter(m=>m.a==='me').length,0)>=10],
+ ['Known Around the Ship','Have at least 3 characters with 50+ affinity',s=>Object.values(s.rel||{}).filter(v=>v>=50).length>=3],
+ ['A Familiar Voice','Receive 25 NPC DM messages',s=>Object.values(s.dms||{}).reduce((n,a)=>n+(a||[]).filter(m=>m.a!=='me').length,0)>=25],
+ ['Crew Conversation','Have 20 messages in the group chat',s=>(s.dms&&s.dms.group||[]).length>=20],
+ ['Trusted Friend','Reach 75 affinity with any character',s=>Object.values(s.rel||{}).some(v=>v>=75)],
+ ['A Rough Reputation','Reach -50 affinity with any character',s=>Object.values(s.rel||{}).some(v=>v<=-50)],
+ ['Timeline Regular','Receive 100 NPC feed posts',s=>(s.npcFeedSeen||0)>=100],
+ ['Conversation Starter','Get 50 replies to your posts',s=>(s.replyCount||0)>=50],
+ ['Island Chronicler','Share 5 stories',s=>(s.stories||[]).filter(x=>x.a==='me').length>=5],
+ ['Rising Community','Have 10 friends',s=>(s.friends||[]).length>=10]
+];
+ACH.push(...GPT_REL_ACH_34);
+/* GPT_ADDED_END_BATCH_34 */
+function relAdj(h,d){S.rel=S.rel||{};const before=S.rel[h]||0;S.rel[h]=clamp(before+d,-100,100);const after=S.rel[h];S.relMilestones=S.relMilestones||{};GPT_REL_MILESTONES_34.forEach(m=>{const key=h+':'+m;if(before<m&&after>=m&&!S.relMilestones[key]){S.relMilestones[key]=1;toast('\uD83D\uDC9E <b>'+esc(nm(h))+'</b> affinity reached '+m+'!');}});if(before>-50&&after<=-50)toast(esc(nm(h))+' is seriously losing trust in you');if(after>=20&&C[h]&&!HOSTILE.includes(h)&&!(S.friends||[]).includes(h)&&!(S.freqs||[]).includes(h)&&(S.freqs||[]).length<5){S.freqs=S.freqs||[];S.freqs.push(h);toast('\uD83E\uDD1D <b>'+esc(nm(h))+'</b> sent you a friend request');}}
 function relUpd(list,info){const d=(info.insultCrew||info.intents.includes('insult'))?-3:(info.intents.some(i=>['praise','thanks','congrats','apology','love'].includes(i))?2:1);list.forEach(r=>{if(r.a!=='me')relAdj(r.a,HOSTILE.includes(r.a)&&d>0?d*.5:d);});}
 function relHTML(){const e=Object.keys(S.rel||{}).filter(k=>Math.abs(S.rel[k])>=1).sort((a,b)=>Math.abs(S.rel[b])-Math.abs(S.rel[a])).slice(0,8);
 let h='<div class="card"><h3>\uD83D\uDC9E Relationships</h3>';if(!e.length)return h+'<p class="h">Talk to characters to build affinity. It changes how they speak to you.</p></div>';
@@ -2461,7 +2514,7 @@ addFol(gainFol(mult));addXP(3+(BIG.includes(target)?3:0));
 const bonus=R(['aura','humor','followers']);if(bonus==='aura'){S.stats.aura+=.8;pop('+1 Aura','#e63946');}else if(bonus==='humor'){S.stats.humor+=.8;pop('+1 Humor','#f4d35e');}else addFol(gainFol(.8));
 checkQuests(text,false,j&&j.quests_done);mine.out=outOf(b);pushNews(j&&j.news);if(dmx)setTimeout(()=>aiDM(dmx),2000);save();renderAll();
 deliver(p,list,()=>{if(S.set.banter)setTimeout(()=>banterOn(p),900);if(BIG.includes(target))toast('\uD83C\uDFA3 You baited <b>'+esc(nm(target))+'</b> into replying!');save();renderAll();});});}
-function simPost(silent,deferRender,bulk){const e=R(NPCPOSTS);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:Math.floor(rnd(500,60000)),replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
+function simPost(silent,deferRender,bulk){S.npcFeedSeen=(S.npcFeedSeen||0)+1;const e=R(NPCPOSTS);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:Math.floor(rnd(500,60000)),replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
 const n=1+Math.floor(Math.random()*3);const info=analyze(e[1]);for(let i=0;i<n;i++){const h=R(CIVK.concat(CREW));if(h!==e[0])p.replies.push(mkReply(h,lineFor(h,info)));}if(!bulk){addNpcGroupConversation(p,info);addNpcStoryCircle(p);addNpcStoryMemory(p);}
 S.feed.unshift(p);if(S.feed.length>80)S.feed.length=80;if(!silent)toast('\uD83C\uDF0A New activity from <b>'+esc(nm(e[0]))+'</b>');if(!deferRender){save();renderAll();}}
 function simPostBatch(count){for(let i=0;i<count;i++)simPost(true,true,true);save();if(cur===0&&!inl)renderAll();}
