@@ -310,7 +310,7 @@ const GPT_POST_END_35=[
 ];
 const GPT_POST_AUTHORS_35=['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie','MarineWatch_HQ','Shanks','Robin','Franky','Jinbe','Usopp','Nami','Sanji','Chopper','Brook','Luffy','Smoker'];
 const GPT_POST_BANK_35=[];
-for(let i=0;i<320;i++){
+for(let i=0;i<228;i++){
  const parts=[GPT_POST_OPEN_35[i%10],GPT_POST_SUBJECT_35[(i*3+Math.floor(i/10))%10],GPT_POST_REACT_35[(i*7+Math.floor(i/7))%10],GPT_POST_DETAIL_35[(i*9+Math.floor(i/3))%10],GPT_POST_END_35[(i*5+Math.floor(i/11))%10]];
  GPT_POST_BANK_35.push([GPT_POST_AUTHORS_35[i%GPT_POST_AUTHORS_35.length],parts.join(' ')+' Harbor log '+String(i+1).padStart(3,'0')+'.']);
 }
