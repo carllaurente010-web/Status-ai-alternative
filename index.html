@@ -246,6 +246,104 @@ const NPCPOSTS=[
 ['SabaodyRookie',"I just passed Sabaody! Didn't get kidnapped! Win!"],
 ['SmokerFanclub',"Smoker gave a lecture on tobacco, then lit two cigars. Icon."]
 ];
+
+// GPT ADDED START — BATCH 31
+// 340 generated long-form NPC timeline posts, assembled from varied topic, event, reaction, and discussion fragments.
+const GPT_POST_OPEN_31=[
+"Dockside report: the morning started quietly, but every crew in the harbor had a different explanation for the strange commotion.",
+"From the latest island visit, one thing is clear: the Grand Line never runs out of surprises or unexpected neighbors.",
+"Today's ship log is mostly good news, although the small details are already turning into a ridiculous argument.",
+"An update from the market: prices changed again, travelers are confused, and somebody is blaming the Marines for everything.",
+"Personal note from the deck: the sea looked peaceful until a familiar argument started near the kitchen.",
+"Word from the port is spreading quickly, but I would rather hear what actually happened from the people involved.",
+"Today's observation is simple: a crew can disagree loudly and still show up for one another when it matters.",
+"Another day, another island with a mystery that nobody asked for and everybody suddenly wants to solve.",
+"Harbor bulletin: several ships arrived before sunrise, each carrying a different rumor about what lies beyond the next route.",
+"I have been thinking about how quickly a normal afternoon can become the story everyone repeats tomorrow.",
+"Field notes from the New World: the weather changed, the maps became useless, and the navigator somehow stayed calm.",
+"Quick journal entry: I planned to rest today, but the crew found a new reason to make noise.",
+"Something unusual happened near the market, and the witnesses cannot even agree on which direction the sound came from.",
+"Today's lesson from traveling: never assume a quiet island has nothing interesting happening beneath the surface.",
+"Checking in from the ship: morale is high, supplies are questionable, and our captain has another impossible idea.",
+"An honest review of this port: friendly people, confusing streets, excellent food, and absolutely terrible directions.",
+"News from the open sea: a small discovery has started a much bigger conversation among the crews.",
+"Evening thoughts: the best part of an adventure is sometimes the people who make the journey less lonely."
+];
+const GPT_POST_EVENT_31=[
+"A lost delivery turned into a search party, and three strangers ended up helping before anyone could ask.",
+"A broken compass sent everyone in circles until the quietest person noticed the landmark nobody else had checked.",
+"A traveling musician shared an old melody, and suddenly the oldest sailors were telling stories from their first voyages.",
+"The local festival nearly stopped when the lanterns went out, but the visitors helped relight the whole street.",
+"A rookie asked one simple question about the sea, and the answer became a debate that lasted all afternoon.",
+"The kitchen ran out of ingredients, so the crew traded supplies with nearby vendors and discovered a new recipe.",
+"A strange footprint appeared beside the pier, but the investigation ended with a very ordinary animal and a lot of laughter.",
+"Two rival crews found themselves protecting the same supply boat, then argued about who deserved the credit.",
+"A letter arrived without a name, carrying directions to a place that had disappeared from newer maps.",
+"The ship's repairs took longer than expected, giving everyone time to meet the people who lived near the harbor.",
+"A sudden rainstorm pushed travelers into one small café, where strangers shared food and compared their routes.",
+"A young sailor returned a borrowed book with notes in the margins, starting a discussion about its hidden meaning.",
+"The town held a cooking contest, and the judges quickly learned that confidence is not the same as skill.",
+"A rumor about a hidden treasure brought crowds to the beach, but the real discovery was an old memorial.",
+"A navigation mistake led to a quiet cove where the crew found a message from someone who had passed through years ago.",
+"A crowded market lost power for a while, and neighbors organized everything by candlelight until the lights returned.",
+"A visiting doctor offered free advice at the dock, reminding everyone that even tough pirates need proper rest.",
+"A repaired bridge reopened the road between two villages, and the first travelers brought gifts to celebrate.",
+"A harmless misunderstanding spread across the port, then ended when both sides finally sat down to talk."
+];
+const GPT_POST_REACT_31=[
+"I respect the people who stayed patient, because solving the problem mattered more than proving who was right.",
+"The funniest detail was how seriously everyone treated the first theory, even after the evidence changed.",
+"I liked seeing strangers cooperate without asking which flag the others sailed under.",
+"That is why I keep a journal: small moments can explain a place better than any official map.",
+"Some people will call it luck, but preparation and teamwork clearly made the difference.",
+"I still think the quietest person noticed the most, and nobody should overlook that contribution.",
+"It was a useful reminder that listening first can save everyone a lot of trouble later.",
+"The whole thing could have become an argument, but a little patience changed the mood.",
+"I cannot decide whether the plan was clever or completely ridiculous, and somehow both descriptions fit.",
+"Credit to everyone who helped without turning the situation into a competition.",
+"The best part was watching people with different skills find a way to work together.",
+"I hope the visitors remember the locals who helped them, not only the strange event itself.",
+"That moment deserves a place in the ship log, mostly because nobody expected it to happen.",
+"Even the people who disagreed learned something, which is more useful than winning an argument.",
+"I am glad someone kept asking questions instead of accepting the first explanation.",
+"The result was not perfect, but the crew handled it better than they would have last year.",
+"That is the kind of small victory that makes a long journey feel worthwhile."
+];
+const GPT_POST_END_31=[
+"What would you have done in that situation, and which detail do you think everyone missed?",
+"If anyone knows another version of the story, share it before the crew turns this into a legend.",
+"Drop your theory below, but be ready to explain how you reached that conclusion.",
+"I want to hear from travelers who visited this island before the current maps were drawn.",
+"Maybe the next stop will answer the question, or maybe it will give us three more.",
+"Which crew member would you trust to handle this, and who would make the situation louder?",
+"Keep the useful details coming; somebody passing through tomorrow might need exactly this information.",
+"That is all for now. The next log entry will arrive after we find a working compass.",
+"Tell me what your crew learned from a similar experience, because every route has its own surprises.",
+"Should we investigate further, or leave the mystery for the next group of curious sailors?",
+"Share the best advice you received while traveling, especially if it saved your crew from trouble.",
+"I am saving this story for the next quiet night aboard the ship.",
+"Anyone near the harbor can confirm the details, so please correct me if I missed something.",
+"Until the next island, look after your crew and remember to check the weather before leaving port.",
+"More updates when the repairs are finished. Until then, the deck is open for theories.",
+"That is my report. I am off to help before somebody turns this into another emergency."
+];
+const GPT_POST_BANK_31=[];
+(function buildPostBank31(){
+ const authors=Array.from(new Set(Object.keys(CIV).concat(CREW,NPCPOSTS.map(x=>x[0]))));
+ for(let i=0;i<340;i++){
+  const a=authors[i%authors.length];
+  const parts=[
+   GPT_POST_OPEN_31[i%GPT_POST_OPEN_31.length],
+   GPT_POST_EVENT_31[(i*7+3)%GPT_POST_EVENT_31.length],
+   GPT_POST_REACT_31[(i*11+5)%GPT_POST_REACT_31.length],
+   GPT_POST_END_31[(i*13+9)%GPT_POST_END_31.length]
+  ];
+  GPT_POST_BANK_31.push([a,parts.join(" ")+" [Ship Log "+String(i+1).padStart(3,"0")+"]"]);
+ }
+})();
+NPCPOSTS.push(...GPT_POST_BANK_31);
+// GPT ADDED END — BATCH 31
+
 Object.assign(C,{
 Law:{n:'Trafalgar D. Water Law',bg:'#5c4d00',hair:'#222',hat:'beanie'},
 Kid:{n:'Eustass Kid',bg:'#a4161a',hair:'#e5383b',hat:'goggles'},
@@ -631,8 +729,8 @@ function autoChatAI(){const recent=S.feed.filter(p=>p.a==='me').slice(0,3).map(p
 dirJSON('Write ONE spontaneous message from a One Piece character to the player in the Den Den Mushi chat, as if they felt like texting. Make it feel alive: react to recent player posts ('+(recent||'none yet')+'), the world, or random banter. Pick the character that fits (crew, Marines, rivals). JSON {"from":"Zoro","text":"...","group":false,"photo":null or one of "haki","banquet","ship","poster"}. Set group true if it belongs in the Straw Hat group chat.')
 .then(d=>{const k=String(d.from||'').toLowerCase();const canon=HANDLE[k]||cleanH(d.from);if(!canon||!d.text)throw new Error('bad');const th=(!d.group&&DMT[k])?k:'group';const sc=['haki','banquet','ship','poster'].includes(d.photo)?d.photo:null;dm(th,canon,String(d.text).slice(0,300),sc);}).catch(()=>autoLocal());}
 function autoChat(){if(Math.random()<.3){autoMention();return;}if(bgAI()&&dirCfg()&&Math.random()<.75)autoChatAI();else autoLocal();}
-let lastAuto=Date.now(),lastBant=Date.now(),lastLike=Date.now();
-function tick(){if(document.hidden)return;S.lastSeen=Date.now();collectLoans();dailyTick();earnTick();bdayCheck();{const due=(S.sched||[]).filter(x=>x.due<=Date.now());if(due.length){S.sched=S.sched.filter(x=>x.due>Date.now());due.forEach(x=>newPost(x.t,null,null,x.img,x.pl));}}S.stories=(S.stories||[]).filter(s=>Date.now()-s.ts<2*DAY);if(storyActive().filter(s=>s.a!=='me').length<3&&Math.random()<.25){const e=R(NPCPOSTS);S.stories.push({id:S.nid++,a:e[0],t:e[1].replace(/#\w+/g,'').trim().slice(0,110),ts:Date.now(),seen:false});if(cur===0&&!inl)renderFeed();}if(Date.now()>(S.nextLife||0)){const first=!S.nextLife;S.nextLife=Date.now()+rnd(120000,260000);if(!first&&S.set.auto!=='off')lifeEvent();}renderHeader();const now=Date.now();const iv={off:0,slow:150000,normal:70000,fast:30000}[S.set.auto]||0;
+let lastAuto=Date.now(),lastBant=Date.now(),lastLike=Date.now(),lastFeedBurst=Date.now();
+function tick(){if(document.hidden)return;S.lastSeen=Date.now();collectLoans();dailyTick();earnTick();bdayCheck();{const due=(S.sched||[]).filter(x=>x.due<=Date.now());if(due.length){S.sched=S.sched.filter(x=>x.due>Date.now());due.forEach(x=>newPost(x.t,null,null,x.img,x.pl));}}S.stories=(S.stories||[]).filter(s=>Date.now()-s.ts<2*DAY);if(storyActive().filter(s=>s.a!=='me').length<3&&Math.random()<.25){const e=R(NPCPOSTS);S.stories.push({id:S.nid++,a:e[0],t:e[1].replace(/#\w+/g,'').trim().slice(0,110),ts:Date.now(),seen:false});if(cur===0&&!inl)renderFeed();}if(Date.now()>(S.nextLife||0)){const first=!S.nextLife;S.nextLife=Date.now()+rnd(120000,260000);if(!first&&S.set.auto!=='off')lifeEvent();}renderHeader();const now=Date.now();if(now-lastFeedBurst>=30000){lastFeedBurst=now;simPostBatch(10);}const iv={off:0,slow:150000,normal:70000,fast:30000}[S.set.auto]||0;
 if(iv&&!S.set.dnd&&now-lastAuto>iv){lastAuto=now;autoChat();}
 if(S.set.banter&&now-lastBant>45000){lastBant=now;ambientBanter();}
 if(now-lastLike>15000){lastLike=now;S.feed.slice(0,8).forEach(p=>{p.v=(p.v||p.likes*9+40)+Math.floor(rnd(0,30));if(p.poll&&p.a==='me'){const i=Math.floor(Math.random()*p.poll.o.length);p.poll.o[i].v+=Math.floor(rnd(1,Math.max(2,S.followers/5e4)));}p.likes+=Math.floor(rnd(0,4));p.replies.forEach(r=>{if(Math.random()<.3)r.likes+=1;});});if(cur===0&&!inl&&!$('#modal').classList.contains('on'))renderFeed();save();}}
@@ -2213,9 +2311,10 @@ addFol(gainFol(mult));addXP(3+(BIG.includes(target)?3:0));
 const bonus=R(['aura','humor','followers']);if(bonus==='aura'){S.stats.aura+=.8;pop('+1 Aura','#e63946');}else if(bonus==='humor'){S.stats.humor+=.8;pop('+1 Humor','#f4d35e');}else addFol(gainFol(.8));
 checkQuests(text,false,j&&j.quests_done);mine.out=outOf(b);pushNews(j&&j.news);if(dmx)setTimeout(()=>aiDM(dmx),2000);save();renderAll();
 deliver(p,list,()=>{if(S.set.banter)setTimeout(()=>banterOn(p),900);if(BIG.includes(target))toast('\uD83C\uDFA3 You baited <b>'+esc(nm(target))+'</b> into replying!');save();renderAll();});});}
-function simPost(silent){const e=R(NPCPOSTS);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:Math.floor(rnd(500,60000)),replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
-const n=1+Math.floor(Math.random()*3);const info=analyze(e[1]);for(let i=0;i<n;i++){const h=R(CIVK.concat(CREW));if(h!==e[0])p.replies.push(mkReply(h,lineFor(h,info)));}addNpcGroupConversation(p,info);addNpcStoryCircle(p);addNpcStoryMemory(p);
-S.feed.unshift(p);if(S.feed.length>80)S.feed.length=80;if(!silent)toast('\uD83C\uDF0A New activity from <b>'+esc(nm(e[0]))+'</b>');save();renderAll();}
+function simPost(silent,deferRender,bulk){const e=R(NPCPOSTS);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:Math.floor(rnd(500,60000)),replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
+const n=1+Math.floor(Math.random()*3);const info=analyze(e[1]);for(let i=0;i<n;i++){const h=R(CIVK.concat(CREW));if(h!==e[0])p.replies.push(mkReply(h,lineFor(h,info)));}if(!bulk){addNpcGroupConversation(p,info);addNpcStoryCircle(p);addNpcStoryMemory(p);}
+S.feed.unshift(p);if(S.feed.length>80)S.feed.length=80;if(!silent)toast('\uD83C\uDF0A New activity from <b>'+esc(nm(e[0]))+'</b>');if(!deferRender){save();renderAll();}}
+function simPostBatch(count){for(let i=0;i<count;i++)simPost(true,true,true);save();if(cur===0&&!inl)renderAll();}
 function badge(h){if(h==='me')return S.followers>=1e6?'<span class="vf" style="color:#ffd166">\u2714</span>':'';return C[h]?'<span class="vf">\u2714</span>':'';}
 function outHTML(o){if(!o)return'';const b=[];if(o.f)b.push((o.f>0?'+':'-')+fmt(Math.abs(o.f))+' followers');if(o.x>0)b.push('+'+o.x+' XP');if(o.a>0)b.push('+'+o.a+' Aura');if(o.h>0)b.push('+'+o.h+' Humor');if(o.c>0)b.push('+'+o.c+' Chaos');return b.length?'<div class="out">\uD83D\uDCC8 '+b.join(' \u00B7 ')+'</div>':'';}
 function tw(p,r,dp){dp=dp||0;const o=r||p;const id=r?'data-p="'+p.id+'" data-r="'+r.id+'"':'data-p="'+p.id+'"';
