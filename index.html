@@ -488,7 +488,7 @@ if(hasEn&&neg.test(c))roast=true;});
 if(neg.test(l)&&topics.length===0)topics.push('insult');
 const joke=/lol|haha|joke|funny|skull|yohoho|lmao/.test(l);
 const di=detectIntents(l);return{l,mentions,topics,tags,insultCrew,hurt,roast,joke,intents:di.intents,q:di.q,pair:di.pair,raw:text};}
-function lineFor(h,info){const me='@'+S.handle;if(info.fp){const fl=factLine(h,info);if(fl)return fl;}if(info.fp&&info.intents&&info.intents.length&&Math.random()<(info.q?0.97:0.75)){const sl=smartLine(h,info);if(sl)return sl;}let pool;
+function lineFor(h,info){const me='@'+S.handle;if(info.fp){const fl=factLine(h,info);if(fl)return fl;}if(info.intents&&info.intents.length&&Math.random()<(info.q?0.97:0.75)){const sl=smartLine(h,info);if(sl)return sl;}let pool;
 if(T[h]){const t=T[h];const k=info.topics.find(x=>t[x]);if(info.mentions.includes(h)&&Math.random()<.6)pool=t.tag||t.def;else pool=k?t[k]:(info.mentions.includes(h)?(t.tag||t.def):t.def);if(!pool)pool=t.def||['...'];}
 else{const k=info.topics.find(x=>CT[x]);const own=CF[h];pool=(own&&Math.random()<.5)?own:(k?CT[k]:CT.def);}
 let ln=R(pool).replace(/\{me\}/g,me);const kw=keyWord(info.l);if(info.photo&&Math.random()<.6)ln=R(PH)+ln;else if(kw&&Math.random()<.45)ln=R(ECHO)(kw)+ln;return ln;}
