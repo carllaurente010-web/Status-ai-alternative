@@ -3156,6 +3156,40 @@ document.addEventListener('click',e=>{
 });
 /* GPT_CREATOR_STUDIO_BATCH_45_END */
 
+
+/* GPT_THREAD_LIFE_BATCH_46
+   Adds contextual NPC-to-NPC and NPC-to-player reply chains to active discussions. */
+(function(){
+ let lastThreadPulse46=Date.now();
+ function threadPulse46(){
+  if(document.hidden||!S||!Array.isArray(S.feed))return;
+  const now=Date.now();if(now-lastThreadPulse46<22000)return;
+  lastThreadPulse46=now;
+  const pool=S.feed.slice(0,24).filter(p=>p&&Array.isArray(p.replies)&&p.replies.length<24&&Date.now()-(p.ts||0)<18*60*60*1000);
+  if(!pool.length||Math.random()>.78)return;
+  const p=R(pool);
+  const canReplyToReply=p.replies.length>0&&Math.random()<.58;
+  const parent=canReplyToReply?R(p.replies.slice(-Math.min(8,p.replies.length))):p;
+  const target=parent.a||p.a;
+  const cast=CREW.concat(CIVK).filter((h,i,a)=>h&&h!=='me'&&h!==target&&h!==p.a&&!a.slice(0,i).includes(h));
+  if(!cast.length)return;
+  const who=R(cast);
+  const context=(parent.t||p.t||'').slice(0,420);
+  const info=analyze(context);
+  let line=lineFor(who,info);
+  if(!line||typeof line!=='string')return;
+  if(canReplyToReply&&Math.random()<.48)line=R(['Exactly what I was thinking','I see your point','That is one way to look at it','Wait, there is another side to this'])+'. '+line;
+  const reply=mkReply(who,line.slice(0,420));
+  if(parent!==p){reply.to=parent.id;reply.toA=parent.a;}
+  p.replies.push(reply);
+  if(p.replies.length>24)p.replies.splice(0,p.replies.length-24);
+  save();
+  if(cur===0&&!inl&&!$('#modal').classList.contains('on'))renderFeed();
+ }
+ setInterval(threadPulse46,11000);
+})();
+/* GPT_THREAD_LIFE_BATCH_46_END */
+
 </script>
 </body>
 </html>
