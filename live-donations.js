@@ -7,3 +7,70 @@ function liveDonation2026(el){const r=liveRoom2026(S.live.active);if(!r||!r.acti
 const liveRenderBeforeDonation2026=liveRender2026;liveRender2026=function(){liveRenderBeforeDonation2026();const root=$("#t4"),r=liveRoom2026(S.live.active);if(!root||!r||!r.active||r.isMine)return;const card=root.querySelector(".live-stage")?.nextElementSibling;if(!card)return;const p=document.createElement("div");p.className="live-donation-panel";p.style.cssText="border-top:1px solid var(--line,#343b4a);margin-top:12px;padding-top:12px";p.innerHTML='<b>💝 Support this creator</b><div class="live-sub">Creators receive 5% of each donation. The platform fee is 95%. Donations are optional.</div><div class="live-controls">'+LIVE_DONATION_TIERS_2026.map(t=>'<button class="g" data-live="donate" data-cost="'+t.cost+'">'+t.emoji+' '+t.label+' · '+liveFmt2026(t.cost)+'</button>').join("")+'</div><div class="live-sub">Donations '+liveFmt2026(r.donations||0)+' · Creator earnings '+liveFmt2026(r.creatorEarnings||0)+' · Platform fees '+liveFmt2026(r.platformFees||0)+'</div>';card.appendChild(p);};
 document.addEventListener("click",function(e){const el=e.target.closest("[data-live=donate]");if(el){e.preventDefault();e.stopImmediatePropagation();liveDonation2026(el);}},true);
 /* END LIVE_DONATION_ECONOMY_2026 */
+
+/* GRAND_LINE_ECONOMY_REBALANCE_2026_12
+   Donation ceiling: 300 Berries. Slower income and premium shop pricing.
+   Kept as a focused patch so existing saves and game systems remain compatible. */
+(function(){
+  if(window.__economyRebalanceDec2026)return;
+  window.__economyRebalanceDec2026=true;
+
+  // No donation option can exceed 300 Berries.
+  LIVE_DONATION_TIERS_2026.splice(0,LIVE_DONATION_TIERS_2026.length,
+    {cost:25,label:"Small Tip",emoji:"☕"},
+    {cost:75,label:"Heart",emoji:"💗"},
+    {cost:150,label:"Superstar",emoji:"🌟"},
+    {cost:225,label:"Big Support",emoji:"👑"},
+    {cost:300,label:"Maximum Donation",emoji:"💎"}
+  );
+
+  // Make money harder to accumulate: the previous economy retained 5% of
+  // positive cash increases. Reduce that effective retention to 2%.
+  try{
+    const old=Object.getOwnPropertyDescriptor(S,"cash");
+    if(old&&old.get&&old.set&&!old.__rebalanceWrapped){
+      Object.defineProperty(S,"cash",{
+        configurable:true,enumerable:true,
+        get:old.get,
+        set:function(next){
+          const current=Number(old.get.call(S))||0;
+          const target=Number(next)||0;
+          const delta=target-current;
+          old.set.call(S,delta>0?current+delta*.4:target);
+        }
+      });
+    }
+  }catch(e){console.warn("Economy cash-rate adjustment skipped",e);}
+
+  // Premium shop prices scale up without changing item effects or save data.
+  if(typeof shopPrice==="function"&&!shopPrice.__rebalanceWrapped){
+    const baseShopPrice=shopPrice;
+    const adjusted=function(item){return Math.max(1,Math.round(baseShopPrice(item)*5));};
+    adjusted.__rebalanceWrapped=true;
+    shopPrice=adjusted;
+  }
+
+  // Reduce creator monetization further so high follower counts do not
+  // instantly remove the value of saving and buying expensive items.
+  if(typeof earnRate==="function"&&!earnRate.__rebalanceWrapped){
+    const baseEarnRate=earnRate;
+    const adjusted=function(){
+      const rates=baseEarnRate();
+      const out={};
+      Object.keys(rates).forEach(k=>out[k]=Math.max(0,rates[k]*.5));
+      return out;
+    };
+    adjusted.__rebalanceWrapped=true;
+    earnRate=adjusted;
+  }
+
+  // Correct the donation reaction tiers to match the new 300-Berry ceiling.
+  liveDonationMood2026=function(cost){
+    return cost>=225?"The host is genuinely surprised and gives you a special shoutout.":
+      cost>=150?"The host pauses the stream to thank you warmly.":
+      cost>=75?"The host smiles and thanks you in front of chat.":
+      "The host notices your support and gives a quick thank you.";
+  };
+
+  console.info("Grand Line economy rebalance active: max donation 300, income retention 2%, shop prices x5, creator earnings x0.5.");
+})();
