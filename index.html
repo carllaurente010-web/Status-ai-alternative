@@ -84,9 +84,11 @@ const seedPosts=[
 ];
 const $=id=>document.getElementById(id),storeKey='grandLineStatus_v2';
 let state=JSON.parse(localStorage.getItem(storeKey)||'null')||{name:'Captain',bio:'Just another soul sailing the Grand Line.',posts:[],likes:[],following:['luffy','zoro','nami','robin','law'],chats:{},activity:[],feed:'forYou',custom:[]};
+state.posts=Array.isArray(state.posts)?state.posts:[];state.likes=Array.isArray(state.likes)?state.likes:[];state.following=Array.isArray(state.following)?state.following:[];state.chats=state.chats&&typeof state.chats==='object'?state.chats:{};state.activity=Array.isArray(state.activity)?state.activity:[];
 let posts=state.posts.length?state.posts:seedPosts.map((p,i)=>({id:'seed'+i,who:p[0],text:p[1],time:p[2],tags:p[3],likes:Math.floor(80+Math.random()*900),comments:[],liked:false}));
 if(!state.seeded){posts=seedPosts.map((p,i)=>({id:'seed'+i,who:p[0],text:p[1],time:p[2],tags:p[3],likes:[1320,842,2200,987,1100,3400,760,4100,650,5600,1900,840,430,1800,920,1200][i],comments:[],liked:false}));state.seeded=true}
 let activeView='home',currentChar=null,currentChat=null,profileTarget=null;
+function formatNum(n){n=Number(n)||0;return n>=1000000?(n/1000000).toFixed(n>=10000000?0:1)+'M':n>=1000?(n/1000).toFixed(n>=10000?0:1)+'K':String(n)}
 function save(){state.posts=posts;localStorage.setItem(storeKey,JSON.stringify(state))}
 function char(id){return characters.find(c=>c.id===id)||characters[0]}
 function avatar(c,extra=''){return '<div class="avatar '+extra+'" style="background:'+c.color+'">'+c.avatar+'</div>'}
