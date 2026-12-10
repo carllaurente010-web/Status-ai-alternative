@@ -2690,14 +2690,77 @@ function audienceLikes37(author,followers,postText){
  return {likes:Math.max(0,likes),viral};
 }
 /* GPT_ADDED_END_BATCH_37 */
-function simPost(silent,deferRender,bulk){S.npcFeedSeen=(S.npcFeedSeen||0)+1;const e=R(NPCPOSTS);const engagement=audienceLikes37(e[0],GPT_NPC_AUDIENCE_37[e[0]]||180000,e[1]);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:engagement.likes,viral:engagement.viral,replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
+
+/* GPT_NEWS_REALISM_43 */
+const GPT_NEWS_REALISM_43={};
+const GPT_NEWS_STORIES_43=[];
+const GPT_NEWS_TOPICS_43=[
+ ['PORT AUTHORITY','Port officials publish a revised harbor schedule','The notice explains which routes are affected and when the changes begin.'],
+ ['COMMUNITY','Residents organize a public meeting about island services','Organizers say questions will be collected before the meeting and answered in a public summary.'],
+ ['WEATHER DESK','Weather observers issue a marine conditions update','Crews are advised to check the latest local notices before making travel decisions.'],
+ ['BUSINESS','Local traders report a change in supply costs','Shop owners say the effect differs by product and that prices may change gradually.'],
+ ['EDUCATION','A new learning center opens for island residents','The center plans to publish its hours and enrollment details through official community channels.'],
+ ['HEALTH DESK','Community clinics announce expanded service hours','Residents are asked to confirm availability directly because schedules may vary by island.'],
+ ['TRANSPORT','Ship operators announce adjustments to ferry services','Passengers are advised to confirm departure information with the operator before traveling.'],
+ ['ENVIRONMENT','Volunteers begin a coastal restoration project','The project will track progress and publish another update after the next inspection.'],
+ ['CULTURE','Island organizers release the schedule for a cultural festival','The program includes local performers, community stalls, and activities for visiting families.'],
+ ['MARINE WATCH','Marine headquarters responds to questions about a recent patrol','The statement gives a broad outline but leaves several operational questions unanswered.'],
+ ['COURTS','A public hearing is scheduled in the island capital','The hearing is open to observers and a written summary is expected afterward.'],
+ ['SCIENCE','Researchers share preliminary findings from a sea survey','The team says the findings are early and should not be treated as a final conclusion.'],
+ ['SPORTS DESK','Tournament organizers confirm the next round of fixtures','Teams have been asked to verify venue details and report any scheduling conflicts.'],
+ ['MARKET WATCH','The weekly market report shows mixed trading activity','Some sellers reported stronger demand while others described a quieter trading period.'],
+ ['DISASTER PREPAREDNESS','Island officials review emergency communication procedures','The review focuses on clear public notices and coordination between local services.'],
+ ['TECHNOLOGY','A shipbuilding workshop demonstrates a new repair process','Builders say further testing is needed before the method is used more widely.'],
+ ['TRAVEL','Tour operators publish updated visitor guidance','Travelers are encouraged to respect local rules and check conditions before setting out.'],
+ ['PUBLIC RECORDS','The council releases minutes from its latest public session','The document records proposals, questions raised by residents, and items awaiting a decision.'],
+ ['FOOD','Local kitchens launch a community meal program','Volunteers say the program will publish service times and explain how residents can participate.'],
+ ['INVESTIGATION','Officials confirm that a review is still in progress','No finding has been announced and the office says it will share verified information when available.']
+];
+const GPT_NEWS_PLACES_43=['Loguetown','Water Seven','Sabaody Archipelago','Alabasta','Dressrosa','Wano','Cocoyasi Village','Drum Island','Fishman Island','the New World'];
+const GPT_NEWS_CONTEXT_43=[
+ 'The announcement follows requests from residents for clearer public information.',
+ 'Local representatives say they will gather feedback before making further recommendations.',
+ 'A follow-up briefing is expected after the relevant records have been reviewed.',
+ 'The details may differ between islands, so readers should check their local noticeboard.',
+ 'Officials have not confirmed every claim circulating online and urged patience.',
+ 'Community groups welcomed the update while asking for a clear timetable.',
+ 'The newsroom contacted several local sources and is checking the details independently.',
+ 'The report will be updated if new documents or confirmed statements become available.',
+ 'No immediate change has been ordered while the review continues.',
+ 'Residents can send questions to the public information desk for the next briefing.'
+];
+const GPT_NEWS_FORMATS_43=[
+ 'Here is what is confirmed: ',
+ 'What residents need to know: ',
+ 'The latest public update: ',
+ 'In today’s island briefing: ',
+ 'A developing story from the local desk: '
+];
+const GPT_NEWS_TAGS_43=['#IslandReport','#GrandLineNews','#HarborWatch','#CommunityUpdate','#WorldDesk'];
+for(let i=0;i<500;i++){
+ const topic=GPT_NEWS_TOPICS_43[i%GPT_NEWS_TOPICS_43.length];
+ const place=GPT_NEWS_PLACES_43[Math.floor(i/GPT_NEWS_TOPICS_43.length)%GPT_NEWS_PLACES_43.length];
+ const context=GPT_NEWS_CONTEXT_43[(i*7+Math.floor(i/11))%GPT_NEWS_CONTEXT_43.length];
+ const format=GPT_NEWS_FORMATS_43[(i*3)%GPT_NEWS_FORMATS_43.length];
+ const desk='GrandLineNews'+String((i%250)+1).padStart(3,'0');
+ const id=String(i+1).padStart(3,'0');
+ const status=i%17===0?'DEVELOPING':i%29===0?'CORRECTION':i%5===0?'ANALYSIS':'VERIFIED';
+ let text=format+topic[1]+' in '+place+'. '+topic[2]+' '+context+' '+(status==='DEVELOPING'?'This story is developing; key details remain unconfirmed.':status==='CORRECTION'?'CORRECTION: an earlier version contained an inaccurate detail. This version reflects the latest checked information.':status==='ANALYSIS'?'Context: this is background analysis, not a confirmed prediction.':'The desk has checked the basic details against available statements.')+' '+GPT_NEWS_TAGS_43[i%GPT_NEWS_TAGS_43.length];
+ GPT_NEWS_STORIES_43.push([desk,text]);
+ GPT_NEWS_REALISM_43[desk]=true;
+}
+NPCPOSTS.push(...GPT_NEWS_STORIES_43);
+/* END GPT_NEWS_REALISM_43 */
+
+function newsMeta43(author,text){if(!GPT_NEWS_REALISM_43[author])return null;const status=/CORRECTION:/i.test(text)?'CORRECTION':/developing/i.test(text)?'DEVELOPING':/background analysis/i.test(text)?'ANALYSIS':'VERIFIED';const desk=author.replace('GrandLineNews','News Desk ');const score=70+((author.charCodeAt(author.length-1)*7)%26);return {status,desk,score,section:(text.match(/\b(PORT AUTHORITY|COMMUNITY|WEATHER DESK|BUSINESS|EDUCATION|HEALTH DESK|TRANSPORT|ENVIRONMENT|CULTURE|MARINE WATCH|COURTS|SCIENCE|SPORTS DESK|MARKET WATCH|DISASTER PREPAREDNESS|TECHNOLOGY|TRAVEL|PUBLIC RECORDS|FOOD|INVESTIGATION)\b/)||['NEWS'])[0],updated:Date.now()};}
+function simPost(silent,deferRender,bulk){S.npcFeedSeen=(S.npcFeedSeen||0)+1;const e=R(NPCPOSTS);const engagement=audienceLikes37(e[0],GPT_NPC_AUDIENCE_37[e[0]]||180000,e[1]);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:engagement.likes,viral:engagement.viral,replies:[],typ:[],newsMeta:newsMeta43(e[0],e[1])};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
 const n=1+Math.floor(Math.random()*3);const info=analyze(e[1]);for(let i=0;i<n;i++){const h=R(CIVK.concat(CREW));if(h!==e[0])p.replies.push(mkReply(h,lineFor(h,info)));}if(!bulk){addNpcGroupConversation(p,info);addNpcStoryCircle(p);addNpcStoryMemory(p);}
 S.feed.unshift(p);if(S.feed.length>80)S.feed.length=80;if(!silent)toast('\uD83C\uDF0A New activity from <b>'+esc(nm(e[0]))+'</b>');if(!deferRender){save();renderAll();}}
 function simPostBatch(count){for(let i=0;i<count;i++)simPost(true,true,true);save();if(cur===0)renderAll();}
 function badge(h){if(h==='me')return S.followers>=1e6?'<span class="vf" style="color:#ffd166">\u2714</span>':'';return C[h]?'<span class="vf">\u2714</span>':'';}
 function outHTML(o){if(!o)return'';const b=[];if(o.f)b.push((o.f>0?'+':'-')+fmt(Math.abs(o.f))+' followers');if(o.x>0)b.push('+'+o.x+' XP');if(o.a>0)b.push('+'+o.a+' Aura');if(o.h>0)b.push('+'+o.h+' Humor');if(o.c>0)b.push('+'+o.c+' Chaos');return b.length?'<div class="out">\uD83D\uDCC8 '+b.join(' \u00B7 ')+'</div>':'';}
 function tw(p,r,dp){dp=dp||0;const o=r||p;const id=r?'data-p="'+p.id+'" data-r="'+r.id+'"':'data-p="'+p.id+'"';
-let h='<div class="tw'+(r?' r':'')+'" data-pid="'+p.id+'"'+(r?' style="margin-left:'+(14+Math.min(dp,3)*14)+'px"':'')+'>'+'<span data-prof="'+o.a+'" style="cursor:pointer">'+av(o.a,r?32:44)+'</span>'+'<div class="body"><div class="who"><b>'+esc(nm(o.a))+'</b>'+badge(o.a)+' <span class="h">@'+esc(hd(o.a))+(r?'':' \u00B7 '+ago(p.ts)+(S.pin===p.id?' \uD83D\uDCCC':'')+(p.edited?' (edited)':''))+'</span></div>'+(r&&r.toA?'<div class="h" style="font-size:11px">\u21AA replying to @'+esc(hd(r.toA))+'</div>':'')+'<div class="pt">'+rich(o.t)+'</div>'+(o.img?'<img class="pimg" src="'+o.img+'" data-a="viewimg">':'');
+let h='<div class="tw'+(r?' r':'')+'" data-pid="'+p.id+'"'+(r?' style="margin-left:'+(14+Math.min(dp,3)*14)+'px"':'')+'>'+'<span data-prof="'+o.a+'" style="cursor:pointer">'+av(o.a,r?32:44)+'</span>'+'<div class="body"><div class="who"><b>'+esc(nm(o.a))+'</b>'+badge(o.a)+' <span class="h">@'+esc(hd(o.a))+(r?'':' \u00B7 '+ago(p.ts)+(S.pin===p.id?' \uD83D\uDCCC':'')+(p.edited?' (edited)':''))+'</span></div>'+(r&&r.toA?'<div class="h" style="font-size:11px">\u21AA replying to @'+esc(hd(r.toA))+'</div>':'')+'<div class="pt">'+rich(o.t)+'</div>'+(!r&&p.newsMeta?'<div class="newsmeta" style="margin:8px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>📰 '+esc(p.newsMeta.section)+' · '+esc(p.newsMeta.status)+'</b><span class="h">Source reliability '+p.newsMeta.score+'/100</span></div><div class="h" style="margin-top:4px">'+esc(p.newsMeta.desk)+' · newsroom report · '+ago(p.newsMeta.updated)+'</div><div class="h" style="margin-top:4px">'+(p.newsMeta.status==='DEVELOPING'?'Developing report. Details may change as more information is confirmed.':p.newsMeta.status==='CORRECTION'?'Correction notice. This version replaces an earlier inaccurate detail.':p.newsMeta.status==='ANALYSIS'?'Analysis and context. Not a confirmed prediction.':'Reported update. Check later posts for further verified information.')+'</div></div>':'')+(o.img?'<img class="pimg" src="'+o.img+'" data-a="viewimg">':'');
 if(!r&&p.quote)h+='<div class="quote"><b>'+esc(nm(p.quote.a))+'</b> <span class="h">@'+esc(hd(p.quote.a))+'</span><div>'+rich(p.quote.t)+'</div></div>';
 if(!r&&p.scene)h+='<div class="scene">'+scene(p.scene)+'</div>';if(!r&&p.poll)h+=pollHTML(p);
 h+=outHTML(o.out)+(!r?rxHTML(p):'');
