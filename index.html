@@ -3190,6 +3190,94 @@ document.addEventListener('click',e=>{
 })();
 /* GPT_THREAD_LIFE_BATCH_46_END */
 
+
+/* GPT_CREATOR_CAMPAIGNS_BATCH_47
+   Daily creator missions, weekly community goals, streaks and reputation progression. */
+(function(){
+ const dayKey47=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+ const weekKey47=()=>{const d=new Date();const x=new Date(d);x.setDate(d.getDate()-((d.getDay()+6)%7));return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+ function state47(){
+  if(!S.creator47||typeof S.creator47!=='object')S.creator47={day:'',week:'',claimed:[],weekClaimed:false,streak:0,lastDay:'',totalClaims:0};
+  const x=S.creator47,k=dayKey47();
+  if(x.day!==k){
+   const prev=x.day;x.day=k;x.claimed=[];
+   if(x.lastDay===prev)x.streak=(x.streak||0)+1;
+   else if(x.lastDay!==k)x.streak=1;
+   x.lastDay=k;
+  }
+  if(x.week!==weekKey47()){x.week=weekKey47();x.weekClaimed=false;}
+  return x;
+ }
+ function metrics47(){
+  const now=Date.now(),day=86400000;
+  const recent=(S.feed||[]).filter(p=>(p.ts||0)>=now-day);
+  const ownToday=recent.filter(p=>p.a==='me');
+  const ownAll=(S.feed||[]).filter(p=>p.a==='me');
+  const repliesToday=recent.reduce((n,p)=>n+(p.replies||[]).filter(r=>r.a==='me'&&(r.ts||p.ts||0)>=now-day).length,0);
+  const likesToday=ownToday.reduce((n,p)=>n+(Number(p.likes)||0),0);
+  const receivedReplies=ownToday.reduce((n,p)=>n+(p.replies||[]).length,0);
+  const week=(S.feed||[]).filter(p=>(p.ts||0)>=now-7*day);
+  const ownWeek=week.filter(p=>p.a==='me').length;
+  const repliesWeek=week.reduce((n,p)=>n+(p.replies||[]).filter(r=>r.a==='me').length,0);
+  const likesWeek=week.filter(p=>p.a==='me').reduce((n,p)=>n+(Number(p.likes)||0),0);
+  return {ownToday:ownToday.length,repliesToday,likesToday,receivedReplies,ownWeek,repliesWeek,likesWeek,ownAll:ownAll.length};
+ }
+ function mission47(){
+  const m=metrics47();
+  return [
+   {id:'publish',name:'Make some noise',desc:'Publish 1 post today',v:m.ownToday,goal:1,icon:'✍️'},
+   {id:'conversation',name:'Start a conversation',desc:'Receive 5 replies on your posts today',v:m.receivedReplies,goal:5,icon:'💬'},
+   {id:'engage',name:'Get the crew talking',desc:'Earn 10 likes on today’s posts',v:m.likesToday,goal:10,icon:'❤️'},
+   {id:'reply',name:'Be part of the community',desc:'Write 2 replies today',v:m.repliesToday,goal:2,icon:'🤝'}
+  ];
+ }
+ function rank47(points){
+  const tiers=[['Rookie',0],['Rising Creator',25],['Known Pirate',100],['Grand Line Star',300],['Supernova Creator',750],['Emperor of the Feed',1600]];
+  let out=tiers[0][0];tiers.forEach(t=>{if(points>=t[1])out=t[0];});return out;
+ }
+ function html47(){
+  const x=state47(),m=metrics47(),missions=mission47();
+  const points=(x.totalClaims||0)*15+(x.streak||0)*3+m.ownAll*2+m.repliesWeek;
+  const done=missions.filter(q=>q.v>=q.goal).length;
+  const weekGoals=[
+   {name:'Weekly publishing',v:m.ownWeek,g:5,unit:'posts'},
+   {name:'Weekly conversations',v:m.repliesWeek,g:10,unit:'replies'},
+   {name:'Weekly reach',v:m.likesWeek,g:50,unit:'likes'}
+  ];
+  const allDone=weekGoals.every(q=>q.v>=q.g);
+  let h='<section class="card" id="creatorCampaign47"><div class="row sp"><h3>🚀 Creator Campaigns</h3><span class="chip">'+rank47(points)+'</span></div><p class="h">Fresh goals every day. Progress is calculated from activity saved in your current feed.</p><div class="row sp"><div><b>'+x.streak+'</b><div class="h">Day streak</div></div><div><b>'+points+'</b><div class="h">Creator points</div></div><div><b>'+done+'/4</b><div class="h">Daily goals</div></div></div><div class="bar"><i style="width:'+(done/4*100)+'%"></i></div>';
+  missions.forEach(q=>{const v=Math.min(q.v,q.goal),ok=q.v>=q.goal;h+='<div class="q" style="align-items:center"><span><b>'+q.icon+' '+q.name+'</b><br><span class="h">'+q.desc+'</span><br><span class="xp">'+Math.floor(v)+' / '+q.goal+'</span><div class="bar"><i style="width:'+(v/q.goal*100)+'%"></i></div></span><span class="chip">'+(ok?'✓ Done':'In progress')+'</span></div>';});
+  h+='<div class="row sp"><span class="h">Daily reward: 120 Beli + 8 XP + 2 Aura</span><button class="b" data-a="claimdaily47" '+(done===4&&!x.claimed.includes(x.day)?'':'disabled')+'>Claim</button></div>';
+  h+='<hr style="border-color:var(--line);opacity:.4"><h4>📅 Weekly community goals</h4>';
+  weekGoals.forEach(q=>{const v=Math.min(q.v,q.g);h+='<div class="stat"><span>'+q.name+' <span class="h">'+Math.floor(v)+'/'+q.g+' '+q.unit+'</span></span><b>'+(q.v>=q.g?'✓':'…')+'</b></div><div class="bar"><i style="width:'+(v/q.g*100)+'%"></i></div>';});
+  h+='<div class="row sp"><span class="h">Weekly reward: 600 Beli + 30 XP</span><button class="g" data-a="claimweek47" '+(allDone&&!x.weekClaimed?'':'disabled')+'>Claim weekly</button></div><p class="h">Claimed daily rewards: '+x.totalClaims+' · Streaks count consecutive calendar days.</p></section>';
+  return h;
+ }
+ const oldRenderProfile47=renderProfile;
+ renderProfile=function(){oldRenderProfile47();state47();const root=$('#t3');if(root&&!$('#creatorCampaign47'))root.insertAdjacentHTML('afterbegin',html47());};
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a="claimdaily47"],[data-a="claimweek47"]');if(!b)return;
+  const x=state47(),m=metrics47(),all=mission47().every(q=>q.v>=q.goal);
+  if(b.dataset.a==='claimdaily47'){
+   if(!all||x.claimed.includes(x.day))return;
+   x.claimed.push(x.day);x.totalClaims=(x.totalClaims||0)+1;
+   S.cash=(S.cash||0)+120;S.stats.aura=(S.stats.aura||0)+2;addXP(8);
+   if(typeof ledger==='function')ledger('Daily creator campaign',120);
+   toast('Daily campaign complete · +120 Beli · +8 XP · +2 Aura');
+  }else{
+   const ok=m.ownWeek>=5&&m.repliesWeek>=10&&m.likesWeek>=50;
+   if(!ok||x.weekClaimed)return;
+   x.weekClaimed=true;S.cash=(S.cash||0)+600;addXP(30);
+   if(typeof ledger==='function')ledger('Weekly creator campaign',600);
+   toast('Weekly campaign complete · +600 Beli · +30 XP');
+  }
+  save();renderProfile();renderHeader();
+ });
+ const priorNewPost47=newPost;
+ newPost=function(){const out=priorNewPost47.apply(this,arguments);if(cur===3)renderProfile();return out;};
+})();
+ /* GPT_CREATOR_CAMPAIGNS_BATCH_47_END */
+
 </script>
 </body>
 </html>
