@@ -2612,7 +2612,7 @@ const responders=pickResponders(info,forceTarget?[forceTarget]:[]);
 resolveReplies(p,text,info,quote?'quote':'post',forceTarget,quote?quote.t:'',responders,(list,vibe,dmx,j)=>{
 const b=snap();relUpd(list,info);npcReactToPost36(info);mergeVibe(info,vibe);let mult=applyEffects(text,info,1,forceTarget);if(S.boost>0){mult*=2;S.boost--;toast('\uD83E\uDDED Log Pose boost x2 ('+S.boost+' left)');}if(vibe)mult*=.6+(Number(vibe.virality)||5)*.12;
 if(info.insultCrew&&!vibe)list[0]=mkReply(R(['Sanji','Nami','Zoro']),"Hey. That's not funny. Apologize.");
-const fg=gainFol(mult);addFol(fg);if(fg>S.followers*.03){const tp=Math.min(500,Math.round(Math.sqrt(fg)))*ECON;S.cash+=tp;ledger('Fan tips',tp);toast('\uD83D\uDC9D Fans tipped \u0E3F'+tp);}p.likes=Math.round(fg*rnd(.8,2));p.rx={'\u2764\uFE0F':Math.round(p.likes*.2),'\uD83D\uDE02':Math.round(p.likes*rnd(.02,.12)),'\uD83D\uDD25':Math.round(p.likes*rnd(.02,.1))};
+const fg=gainFol(mult);addFol(fg);if(fg>S.followers*.03){const tp=Math.min(500,Math.round(Math.sqrt(fg)))*ECON;S.cash+=tp;ledger('Fan tips',tp);toast('\uD83D\uDC9D Fans tipped \u0E3F'+tp);}const postEngagement=audienceLikes37('me',S.followers,text);p.likes=postEngagement.likes;p.viral=postEngagement.viral;p.rx={'\u2764\uFE0F':Math.round(p.likes*.2),'\uD83D\uDE02':Math.round(p.likes*rnd(.02,.12)),'\uD83D\uDD25':Math.round(p.likes*rnd(.02,.1))};
 addXP(4+info.topics.length+(info.mentions.length?2:0));checkQuests(text,false,j&&j.quests_done);p.out=outOf(b);pushNews(j&&j.news);
 if(Math.random()<S.skills.chaos*.12)setTimeout(()=>simPost(true),1500);
 if(dmx)setTimeout(()=>aiDM(dmx),2000);else if(fg>S.followers*.04||Math.random()<.25)setTimeout(bigDM,2500);
@@ -2630,7 +2630,33 @@ addFol(gainFol(mult));addXP(3+(BIG.includes(target)?3:0));
 const bonus=R(['aura','humor','followers']);if(bonus==='aura'){S.stats.aura+=.8;pop('+1 Aura','#e63946');}else if(bonus==='humor'){S.stats.humor+=.8;pop('+1 Humor','#f4d35e');}else addFol(gainFol(.8));
 checkQuests(text,false,j&&j.quests_done);mine.out=outOf(b);pushNews(j&&j.news);if(dmx)setTimeout(()=>aiDM(dmx),2000);save();renderAll();
 deliver(p,list,()=>{if(S.set.banter)setTimeout(()=>banterOn(p),900);if(BIG.includes(target))toast('\uD83C\uDFA3 You baited <b>'+esc(nm(target))+'</b> into replying!');save();renderAll();});});}
-function simPost(silent,deferRender,bulk){S.npcFeedSeen=(S.npcFeedSeen||0)+1;const e=R(NPCPOSTS);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:Math.floor(rnd(500,60000)),replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
+
+/* GPT_ADDED_START_BATCH_37 */
+/* Feed likes scale with the account audience. A small share of posts can break out and go viral. */
+const GPT_NPC_AUDIENCE_37={
+ Luffy:1800000,Zoro:1250000,Sanji:1100000,Nami:1450000,Usopp:620000,Chopper:900000,Robin:980000,Franky:710000,Brook:680000,Jinbe:590000,
+ Shanks:4200000,Buggy:2100000,Mihawk:2600000,Smoker:840000,Akainu:3900000,Kizaru:2800000,Sengoku:1900000,Blackbeard:3300000,Kaido:3600000,Katakuri:1700000,
+ BigNewsMorgans:5200000,MarineWatch_HQ:2400000,EastBlueFoodie:125000, SabaodyRookie:88000,BountyHunter_X:210000,GrandLineGossip:440000,
+ AlabastaMerchant:170000,WaterSevenShipwright:190000,BaratieRegular:280000,FishmanIslandFan:145000,DressrosaToyFan:135000,WanoSamuraiFan:320000,
+ CocoyasiVillager:76000,MarineRecruit_Ensign:110000,SmokerFanclub:260000,LogTownNavigator:98000,ThrillerBarkGhost:64000,ImpelDownInmate:92000
+};
+function audienceLikes37(author,followers,postText){
+ const audience=author==='me'?Math.max(0,Number(followers)||0):(GPT_NPC_AUDIENCE_37[author]||180000);
+ const rate=rnd(.40,.60);
+ let likes=Math.round(audience*rate);
+ const text=String(postText||'').toLowerCase();
+ const engaging=/(breaking|exclusive|challenge|question|secret|revealed|vs\\b|fight|wanted|missing|dream|king|bounty|rumou?r|truth|ship|crew|🔥|!!|\\?)/i.test(text);
+ const viralChance=engaging?.18:.07;
+ let viral=false;
+ if(Math.random()<viralChance){
+  viral=true;
+  const boost=engaging?rnd(2.2,6.5):rnd(1.8,4.2);
+  likes=Math.round(likes*boost);
+ }
+ return {likes:Math.max(0,likes),viral};
+}
+/* GPT_ADDED_END_BATCH_37 */
+function simPost(silent,deferRender,bulk){S.npcFeedSeen=(S.npcFeedSeen||0)+1;const e=R(NPCPOSTS);const engagement=audienceLikes37(e[0],GPT_NPC_AUDIENCE_37[e[0]]||180000,e[1]);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:engagement.likes,viral:engagement.viral,replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
 const n=1+Math.floor(Math.random()*3);const info=analyze(e[1]);for(let i=0;i<n;i++){const h=R(CIVK.concat(CREW));if(h!==e[0])p.replies.push(mkReply(h,lineFor(h,info)));}if(!bulk){addNpcGroupConversation(p,info);addNpcStoryCircle(p);addNpcStoryMemory(p);}
 S.feed.unshift(p);if(S.feed.length>80)S.feed.length=80;if(!silent)toast('\uD83C\uDF0A New activity from <b>'+esc(nm(e[0]))+'</b>');if(!deferRender){save();renderAll();}}
 function simPostBatch(count){for(let i=0;i<count;i++)simPost(true,true,true);save();if(cur===0)renderAll();}
