@@ -160,6 +160,7 @@ html.amoled .tw,html.amoled .thread,html.amoled .dmr{border-color:#1a1a1a}
  }
  const actualWords49=corpus49.reduce((n,s)=>n+words49(s).length,0);
  window.GPT_NPC_LANGUAGE_49={wordCount:actualWords49,postCount:corpus49.length,usedBy:'NPC timeline posts and offline NPC replies'};
+ window.GPT_NPC_TALK_SAMPLE_49=allTalk49;
  function talkLine49(h,info){
   const topic=(info&&info.topics||[]).find(t=>talk49[t])||'def';
   let line=R(talk49[topic]||talk49.def);
@@ -993,7 +994,7 @@ if(!useV&&!useD){cb(local(),null,null,{});return;}
 p.typ=responders.slice(0,3);renderFeed();
 const n=kind==='reply'?clamp(responders.length,2,4):clamp(responders.length,3,7);
 const thread=p.replies.slice(-6).map(r=>'@'+hd(r.a)+': '+r.t).join('\n');
-const usr='Kind: '+kind+(kind==='post'?'':'\nThe player is responding to @'+hd(target||'someone')+' who wrote: "'+tgtText+'"')+'\nOriginal post: "'+p.t+'"\nThread so far:\n'+thread+'\nPlayer wrote: "'+text+'"\nThese must reply first, in order: '+responders.join(', ')+'\nWrite exactly '+n+' replies.'+(p.img?'\nThe post includes a photo; react to what is visible in it.':'');
+const usr='Use natural wording inspired by these in-game NPC language samples: '+(window.GPT_NPC_TALK_SAMPLE_49||[]).slice(0,12).join(' | ')+'. Do not copy them verbatim; match the character voice and the thread context.\\nKind: '+kind+(kind==='post'?'':'\nThe player is responding to @'+hd(target||'someone')+' who wrote: "'+tgtText+'"')+'\nOriginal post: "'+p.t+'"\nThread so far:\n'+thread+'\nPlayer wrote: "'+text+'"\nThese must reply first, in order: '+responders.join(', ')+'\nWrite exactly '+n+' replies.'+(p.img?'\nThe post includes a photo; react to what is visible in it.':'');
 const vimg=(S.set.vision&&p.img)?p.img:null;
 const vp=useV?aiAny(aiSys(),usr,vimg,[AI,AI2]).then(res=>{const l=aiList(res);if(!l.length)throw new Error('empty reply');return{l:l.slice(0,7),vibe:res.vibe||null,dm:res.dm||null};}).catch(err=>{toast('\u26A0\uFE0F Voices AI failed ('+esc(err.message)+'). Offline replies.');return null;}):Promise.resolve(null);
 Promise.all([vp,judge(text,kind,tgtText)]).then(r=>{p.typ=[];const v=r[0],j=r[1]||{};cb(v?v.l:local(),j.vibe||(v&&v.vibe)||null,j.dm||(v&&v.dm)||null,j);});}
@@ -1023,7 +1024,7 @@ dirJSON('Invent ONE new side quest (a social-media post challenge) for the playe
 .then(r=>{const xp=clamp(Math.round(+r.xp)||12,8,25);S.quests[S.quests.length-1]={c:{t:String(r.t).slice(0,90),xp}};save();renderQuests();toast('\u2728 New AI quest!');}).catch(e=>toast('\u274C '+esc(e.message)));}
 function simAI(){if(!Array.isArray(S.feed)||!S.feed.length){simPostBatch(10);toast('\uD83C\uDF0A Timeline restored with fresh activity');return;}if(!dirCfg()||S.set.usage==='eco'){simPostBatch(10);return;}toast('\uD83C\uDF0A The Director is stirring the seas...');
 const recent=S.feed.slice(0,5).map(p=>'@'+hd(p.a)+': '+p.t).join('\n');
-dirJSON('Generate 4 organic timeline posts from different One Piece characters or civilian accounts, reacting to the current world and sometimes to the player (@'+S.handle+', '+fmt(S.followers)+' followers). Vary voices and topics; at most one breaking-news post from BigNewsMorgans. Recent timeline:\n'+recent+'\nJSON {"posts":[{"handle":"Zoro","text":"..."}]}')
+dirJSON('Use varied natural wording inspired by this in-game NPC language bank: '+(window.GPT_NPC_TALK_SAMPLE_49||[]).slice(0,12).join(' | ')+'. Do not copy samples verbatim. Generate 4 organic timeline posts from different One Piece characters or civilian accounts, reacting to the current world and sometimes to the player (@'+S.handle+', '+fmt(S.followers)+' followers). Vary voices and topics; at most one breaking-news post from BigNewsMorgans. Recent timeline:\n'+recent+'\nJSON {"posts":[{"handle":"Zoro","text":"..."}]}')
 .then(r=>{const ps=(r.posts||[]).slice(0,5);if(!ps.length)throw new Error('empty');
 ps.forEach(x=>{const h=cleanH(x.handle);if(!h||!x.text||h.toLowerCase()===S.handle.toLowerCase())return;const info=analyze(String(x.text));const p={id:S.nid++,a:h,t:String(x.text).slice(0,300),ts:Date.now(),likes:Math.floor(rnd(500,60000)),replies:[],typ:[]};
 const n=1+Math.floor(Math.random()*2);for(let i=0;i<n;i++){const rh=R(CIVK.concat(CREW));if(rh!==h)p.replies.push(mkReply(rh,lineFor(rh,info)));}S.feed.unshift(p);});
