@@ -2561,13 +2561,55 @@ function aiDM(d){if(!d||!d.from||!d.text)return;const k=String(d.from).toLowerCa
 function totalXP(){let t=S.xp;for(let l=1;l<S.level;l++)t+=needXP(l);return t;}
 function snap(){return{f:S.followers,a:S.stats.aura,h:S.stats.humor,c:S.stats.chaos,x:totalXP()};}
 function outOf(b){return{f:S.followers-b.f,a:Math.floor(S.stats.aura)-Math.floor(b.a),h:Math.floor(S.stats.humor)-Math.floor(b.h),c:Math.floor(S.stats.chaos)-Math.floor(b.c),x:totalXP()-b.x};}
+
+/* GPT_ADDED_START_BATCH_36 */
+const GPT_POST_BANK_36=[];
+(()=>{
+ const authors=['Luffy','Zoro','Sanji','Nami','Usopp','Chopper','Robin','Franky','Brook','Jinbe','Shanks','Buggy','Mihawk','Smoker','BigNewsMorgans','GrandLineGossip','EastBlueFoodie','SabaodyRookie'];
+ const starts=[
+ 'Today on the Grand Line','A little update from the sea','I have a question for the crew','Nobody warned me that','The latest island rumor says','After hearing the news','I spent the morning thinking about','The harbor is unusually busy','A strange thing happened today','This voyage keeps getting louder'
+ ];
+ const subjects=[
+ 'the Straw Hats','Marine headquarters','the next island','the new bounty posters','a mysterious ship','the food situation','the weather route','the latest pirate rumor','the shipwrights','the rookie pirates'
+ ];
+ const turns=[
+ 'and everyone has a different version of the story','so I am waiting for someone to explain it','but the details still do not add up','and the whole harbor is talking about it','which probably means trouble is coming','and I refuse to believe the first report','so keep your Log Pose ready','because somebody clearly left out an important detail','and the reactions are better than the news','so tell me what you heard'
+ ];
+ const ends=[
+ '#GrandLine','#StrawHats','#MarineHQ','#NewWorld','#BountyRush','What do you think?','I need the crew to weigh in.','Someone send the real story.','This sea never stays quiet.','More updates when I know more.'
+ ];
+ for(let a=0;a<authors.length;a++)for(let b=0;b<starts.length;b++)for(let c=0;c<subjects.length;c++){
+  const d=(a*7+b*3+c*5)%turns.length,e=(a*3+b*7+c*2)%ends.length;
+  GPT_POST_BANK_36.push([authors[a],starts[b]+' about '+subjects[c]+' '+turns[d]+'. '+ends[e]]);
+ }
+})();
+NPCPOSTS.push(...GPT_POST_BANK_36);
+/* NPC follow response: NPC accounts that dislike a new post can leave the player's audience. */
+const GPT_NPC_FOLLOWERS_36=['Luffy','Zoro','Sanji','Nami','Usopp','Chopper','Robin','Franky','Brook','Jinbe','Shanks','Buggy','Mihawk','Smoker','Akainu','Kizaru','GrandLineGossip','EastBlueFoodie'];
+function npcFollowState36(){S.npcFollows=S.npcFollows||GPT_NPC_FOLLOWERS_36.slice();S.npcFollows=S.npcFollows.filter((h,i,a)=>GPT_NPC_FOLLOWERS_36.includes(h)&&a.indexOf(h)===i);}
+function npcReactToPost36(info){
+ npcFollowState36();
+ const hostile=!!(info.insultCrew||(info.intents||[]).some(x=>['insult','threat','hate'].includes(x)));
+ const controversial=!!((info.intents||[]).some(x=>['fight','marine','complaint'].includes(x)));
+ const left=[];
+ S.npcFollows.slice().forEach(h=>{
+  const dislike=hostile?Math.random()<.72:(controversial?Math.random()<.20:Math.random()<.025);
+  if(dislike){S.npcFollows=S.npcFollows.filter(x=>x!==h);left.push(h);}
+ });
+ if(left.length){
+  S.followers=Math.max(0,S.followers-left.length);
+  S.npcUnfollows=(S.npcUnfollows||0)+left.length;
+  toast(left.length===1?esc(nm(left[0]))+' disliked your post and unfollowed you.':left.length+' NPCs disliked your post and unfollowed you.');
+ }
+}
+/* GPT_ADDED_END_BATCH_36 */
 function newPost(text,quote,forceTarget,img,poll){
 mc('posts');checkDeal(text);const info=analyze(text);info.photo=!!img;info.fp=true;const p={id:S.nid++,a:'me',t:text,ts:Date.now(),likes:0,replies:[],typ:[],quote:quote||null,img:img||null,poll:poll||null};
 if(S.scene){const k=info.topics;p.scene=k.includes('haki')||k.includes('fight')?'haki':(k.includes('party')||k.includes('food')?'banquet':(k.includes('marine')?'ship':(k.includes('money')?'poster':R(['haki','banquet','ship','poster']))));}
 S.feed.unshift(p);S.posts++;save();renderAll();
 const responders=pickResponders(info,forceTarget?[forceTarget]:[]);
 resolveReplies(p,text,info,quote?'quote':'post',forceTarget,quote?quote.t:'',responders,(list,vibe,dmx,j)=>{
-const b=snap();relUpd(list,info);mergeVibe(info,vibe);let mult=applyEffects(text,info,1,forceTarget);if(S.boost>0){mult*=2;S.boost--;toast('\uD83E\uDDED Log Pose boost x2 ('+S.boost+' left)');}if(vibe)mult*=.6+(Number(vibe.virality)||5)*.12;
+const b=snap();relUpd(list,info);npcReactToPost36(info);mergeVibe(info,vibe);let mult=applyEffects(text,info,1,forceTarget);if(S.boost>0){mult*=2;S.boost--;toast('\uD83E\uDDED Log Pose boost x2 ('+S.boost+' left)');}if(vibe)mult*=.6+(Number(vibe.virality)||5)*.12;
 if(info.insultCrew&&!vibe)list[0]=mkReply(R(['Sanji','Nami','Zoro']),"Hey. That's not funny. Apologize.");
 const fg=gainFol(mult);addFol(fg);if(fg>S.followers*.03){const tp=Math.min(500,Math.round(Math.sqrt(fg)))*ECON;S.cash+=tp;ledger('Fan tips',tp);toast('\uD83D\uDC9D Fans tipped \u0E3F'+tp);}p.likes=Math.round(fg*rnd(.8,2));p.rx={'\u2764\uFE0F':Math.round(p.likes*.2),'\uD83D\uDE02':Math.round(p.likes*rnd(.02,.12)),'\uD83D\uDD25':Math.round(p.likes*rnd(.02,.1))};
 addXP(4+info.topics.length+(info.mentions.length?2:0));checkQuests(text,false,j&&j.quests_done);p.out=outOf(b);pushNews(j&&j.news);
