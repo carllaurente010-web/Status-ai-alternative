@@ -3107,11 +3107,12 @@ document.addEventListener('click',e=>{
 /* Filter generated activity from accounts the player muted or blocked. */
 const social50OldSimPost=simPost;
 simPost=function(silent,deferRender,bulk){
- social50Init();let tries=0,e;
- do{e=R(NPCPOSTS);tries++;}while(tries<30&&(S.social50.blocked.includes(e[0])||S.social50.muted.includes(e[0])));
- if(S.social50.blocked.includes(e[0])||S.social50.muted.includes(e[0]))return;
- const oldR=R;let used=false;R=function(arr){if(arr===NPCPOSTS&&!used){used=true;return e;}return oldR(arr);};
- try{return social50OldSimPost(silent,deferRender,bulk);}finally{R=oldR;}
+ social50Init();const before=S.nid;const result=social50OldSimPost(silent,deferRender,bulk);
+ const created=S.feed.find(p=>p.id===before);
+ if(created&&(S.social50.blocked.includes(created.a)||S.social50.muted.includes(created.a))){
+  S.feed=S.feed.filter(p=>p.id!==before);save();if(!deferRender&&cur===0)renderFeed();
+ }
+ return result;
 };
 /* Maintain preference state and expose a few simulated follow requests over time. */
 setInterval(()=>{if(document.hidden)return;social50Init();const x=S.social50;if(!x.privateAccount||x.requests.length>=8||Math.random()>.025)return;const candidates=CIVK.filter(h=>h!=='me'&&!x.blocked.includes(h)&&!x.muted.includes(h));if(!candidates.length)return;const h=R(candidates);if(x.requests.some(q=>q.handle===h))return;x.requests.push({handle:h,name:nm(h),reason:'Found your profile in the Grand Line'});save();if(x.followAlerts)toast('New follower request');},45000);
