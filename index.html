@@ -2765,7 +2765,7 @@ if(!r&&p.quote)h+='<div class="quote"><b>'+esc(nm(p.quote.a))+'</b> <span class=
 if(!r&&p.scene)h+='<div class="scene">'+scene(p.scene)+'</div>';if(!r&&p.poll)h+=pollHTML(p);
 h+=outHTML(o.out)+(!r?rxHTML(p):'');
 const lk='<button class="'+(o.liked?'liked':'')+'" data-a="like" '+id+'>'+(o.liked?'\u2665':'\u2661')+' '+fmt(o.likes)+'</button>';
-h+='<div class="acts"><button data-a="reply" '+id+'>\uD83D\uDCAC '+(r?'':p.replies.length)+'</button><button data-a="quote" '+id+'>\uD83D\uDD01 '+(r?'':fmt(Math.round(o.likes*.12)))+'</button>'+lk+'<button>\uD83D\uDCCA '+fmt(o.v||o.likes*9+40)+'</button>'+(!r?'<button data-a="rxmenu" '+id+'>\uD83D\uDE00</button>':'')+(!r&&p.a!=='me'?'<button data-a="mute" '+id+'>\uD83D\uDD07</button>':'')+(!r?'<button data-a="bm" '+id+'>'+(p.bm?'\u2605':'\u2606')+'</button>':'')+(!r&&p.a==='me'?'<button data-a="edit" '+id+'>\u270F\uFE0F</button><button data-a="pin" '+id+'>'+(S.pin===p.id?'\uD83D\uDCCC':'\uD83D\uDCCD')+'</button><button data-a="del" '+id+'>\uD83D\uDDD1</button>':'')+'</div>';
+h+='<div class="acts"><button data-a="reply" '+id+'>\uD83D\uDCAC '+(r?'':p.replies.length)+'</button><button data-a="quote" '+id+'>\uD83D\uDD01 '+(r?'':fmt(Math.round(o.likes*.12)))+'</button>'+lk+(!r?'<button data-a="poststats" data-p="'+p.id+'">\uD83D\uDCCA '+fmt(o.v||o.likes*9+40)+'</button>':'')+(!r?'<button data-a="rxmenu" '+id+'>\uD83D\uDE00</button>':'')+(!r&&p.a!=='me'?'<button data-a="mute" '+id+'>\uD83D\uDD07</button>':'')+(!r?'<button data-a="bm" '+id+'>'+(p.bm?'\u2605':'\u2606')+'</button>':'')+(!r&&p.a==='me'?'<button data-a="edit" '+id+'>\u270F\uFE0F</button><button data-a="pin" '+id+'>'+(S.pin===p.id?'\uD83D\uDCCC':'\uD83D\uDCCD')+'</button><button data-a="del" '+id+'>\uD83D\uDDD1</button>':'')+'</div>';
 return h+inlineForm(p,r)+'</div></div>';}
 let cur=0,feedTab='all';
 let inl=null,inlDraft='';
@@ -2845,7 +2845,7 @@ L.forEach(l=>{h+='<div class="stat"><span>'+l[0]+' '+Math.round(S.loy[l[1]])+'%<
 h+='</div><div class="card"><h3>\uD83C\uDF0D World & Persona Editor</h3>';
 h+='<input id="pH" placeholder="Handle" value="'+esc(S.handle)+'"><input id="pN" placeholder="Display name" value="'+esc(S.name)+'"><input id="pT" placeholder="Title" value="'+esc(S.title)+'"><input id="pG" placeholder="Main character goal" value="'+esc(S.goal)+'"><textarea id="pL" rows="3" placeholder="World setting lore">'+esc(S.lore)+'</textarea>';
 h+='<label class="sw"><input type="checkbox" id="pS" '+(S.scene?'checked':'')+'> Auto-Generate Scene Card on my posts</label><button class="b" data-a="saveprof">Save Persona</button></div>';
-h+=friendsHTML()+schedHTML()+insightsHTML()+chartHTML()+engineHTML()+relHTML()+savedHTML()+mutedHTML()+facHTML()+crewHTML()+settingsCard()+achHTML()+lbHTML()+aiCard('a')+aiCard('b');
+h+=creatorStudioHTML()+friendsHTML()+schedHTML()+insightsHTML()+chartHTML()+engineHTML()+relHTML()+savedHTML()+mutedHTML()+facHTML()+crewHTML()+settingsCard()+achHTML()+lbHTML()+aiCard('a')+aiCard('b');
 h+='<div class="card"><h3>\uD83D\uDCBE Save Data</h3><textarea id="code" rows="3" placeholder="Save code appears here, or paste a code to import"></textarea><div class="row"><button class="g" data-a="export">Export Code</button><button class="g" data-a="import">Import Code</button><button class="g" style="color:#e63946" data-a="reset">Reset Run</button></div><p class="h">Progress auto-saves to this browser. Posts: '+S.posts+' \u00B7 Events won: '+S.wins+'</p></div>';
 $('#t3').innerHTML=h;['a','b'].forEach(s=>{const G=s==='a'?AI:AI2;const x=$('#aiPre_'+s);if(x)x.value=G.preset||'custom';});const tn=$('#aiTone');if(tn)tn.value=AI.tone||'canon';}
 function renderAll(){checkAch();renderHeader();renderFeed();renderQuests();updDot();
@@ -2900,7 +2900,7 @@ function closeSheet(){S.draft=$('#comp').value;save();$('#sheet').classList.remo
 $('#fab').onclick=openSheet;$('#shClose').onclick=closeSheet;
 $('#shScene').onchange=e=>{S.scene=e.target.checked;save();};
 $('#dice').onclick=()=>{$('#comp').value=R(VIBES);$('#comp').dispatchEvent(new Event('input'));};
-$('#comp').addEventListener('input',()=>{const t=$('#comp').value;$('#cc').textContent=t.length+'/1000';$('#cc').style.color=t.length>900?'#e63946':'';const hits=t?checkQuests(t,true):[];$('#qm').textContent=hits.length?'\u2714 Matches quest: '+hits.map(i=>qdef(S.quests[i]).t).join(' | '):'';});
+$('#comp').addEventListener('input',()=>{const t=$('#comp').value;S.draft=t;clearTimeout(window._draftSaveTimer);window._draftSaveTimer=setTimeout(()=>{S.draft=$('#comp').value;save();},700);$('#cc').textContent=t.length+'/1000';$('#cc').style.color=t.length>900?'#e63946':'';const hits=t?checkQuests(t,true):[];$('#qm').textContent=hits.length?'\u2714 Matches quest: '+hits.map(i=>qdef(S.quests[i]).t).join(' | '):'';});
 $('#postBtn').addEventListener('click',()=>{const t=$('#comp').value.trim()||(pendImg?'\uD83D\uDCF7':'');if(!t)return;guard(t,()=>{$('#comp').value='';$('#qm').textContent='';$('#cc').textContent='0/1000';const im=pendImg;pendImg=null;let pl=null;if($('#pollBox').style.display!=='none'){const os=['#pl1','#pl2','#pl3'].map(s=>$(s).value.trim()).filter(Boolean);if(os.length>=2)pl={vote:null,mine:true,o:os.map(x=>({t:x,v:Math.floor(rnd(2,30))}))};$('#pollBox').style.display='none';['#pl1','#pl2','#pl3'].forEach(s=>{$(s).value='';});}$('#prev').innerHTML='';closeSheet();switchTab(0);{const sm=+($('#schedSel')||{value:0}).value;if($('#schedSel'))$('#schedSel').value='0';if(sm>0){S.sched=S.sched||[];S.sched.push({t:t,img:im,pl:pl,due:Date.now()+sm*60000});save();toast('\u23F0 Post scheduled in '+sm+' min');renderAll();}else newPost(t,null,null,im,pl);}});});
 $('#simBtn').addEventListener('click',()=>simAI());
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a="viewimg"],[data-a="rmimg"],[data-a="dmphoto"]');if(!el)return;const a=el.dataset.a;
@@ -3117,6 +3117,44 @@ simPost=function(silent,deferRender,bulk){
 /* Maintain preference state and expose a few simulated follow requests over time. */
 setInterval(()=>{if(document.hidden)return;social50Init();const x=S.social50;if(!x.privateAccount||x.requests.length>=8||Math.random()>.025)return;const candidates=CIVK.filter(h=>h!=='me'&&!x.blocked.includes(h)&&!x.muted.includes(h));if(!candidates.length)return;const h=R(candidates);if(x.requests.some(q=>q.handle===h))return;x.requests.push({handle:h,name:nm(h),reason:'Found your profile in the Grand Line'});save();if(x.followAlerts)toast('New follower request');},45000);
 /* GPT_SOCIAL_REALISM_BATCH_44_END */
+
+/* GPT_CREATOR_STUDIO_BATCH_45
+   Adds per-post performance breakdowns and reliable composer draft autosave.
+   Metrics use the game's existing simulated view model, not real platform analytics. */
+function postMetrics45(p){
+ const likes=Math.max(0,Number(p.likes)||0);
+ const replies=Array.isArray(p.replies)?p.replies.length:0;
+ const reactions=Object.values(p.rx||{}).reduce((n,v)=>n+(Number(v)||0),0);
+ const views=Math.max(0,Number(p.v)||likes*9+40);
+ const actions=likes+replies+reactions;
+ return {likes,replies,reactions,views,actions,rate:views?actions/views*100:0};
+}
+function creatorStudioHTML(){
+ const own=(S.feed||[]).filter(p=>p.a==='me');
+ const rows=own.map(p=>({p,m:postMetrics45(p)}));
+ const views=rows.reduce((n,x)=>n+x.m.views,0);
+ const actions=rows.reduce((n,x)=>n+x.m.actions,0);
+ const likes=rows.reduce((n,x)=>n+x.m.likes,0);
+ const replies=rows.reduce((n,x)=>n+x.m.replies,0);
+ const best=rows.slice().sort((a,b)=>b.m.actions-a.m.actions)[0];
+ const tags={};
+ own.forEach(p=>(p.t.match(/#[\w]+/g)||[]).forEach(t=>tags[t]=(tags[t]||0)+1));
+ const topTags=Object.keys(tags).sort((a,b)=>tags[b]-tags[a]).slice(0,4);
+ const rate=views?actions/views*100:0;
+ return '<div class="card"><h3>📈 Creator Studio</h3><p class="h">Performance for your posts still visible in this feed. Views and reach are simulated game estimates.</p><div class="row sp" style="flex-wrap:wrap"><div><b>'+fmt(own.length)+'</b><div class="h">Posts</div></div><div><b>'+fmt(views)+'</b><div class="h">Estimated views</div></div><div><b>'+fmt(actions)+'</b><div class="h">Interactions</div></div><div><b>'+rate.toFixed(2)+'%</b><div class="h">Engagement rate</div></div></div><div class="stat"><span>Likes '+fmt(likes)+'</span><span class="h">Replies '+fmt(replies)+'</span></div>'+(best?'<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px"><b>🏆 Best performing post</b><p style="margin:6px 0">'+esc(best.p.t.slice(0,130))+'</p><div class="h">'+fmt(best.m.actions)+' interactions · '+fmt(best.m.views)+' estimated views · '+best.m.rate.toFixed(2)+'% engagement</div><button class="g" data-a="poststats" data-p="'+best.p.id+'">View breakdown</button></div>':'<p class="h">Publish a post to start building your creator stats.</p>')+(topTags.length?'<div class="h" style="margin-top:10px">Your frequent tags: '+topTags.map(t=>esc(t)+' ×'+tags[t]).join(' · ')+'</div>':'')+'</div>';
+}
+function openPostStats45(id){
+ const p=(S.feed||[]).find(x=>x.id===id);if(!p)return;
+ const m=postMetrics45(p);
+ const tags=(p.t.match(/#[\w]+/g)||[]);
+ const mix=Object.entries(p.rx||{}).filter(x=>Number(x[1])>0).map(x=>'<span class="chip">'+esc(x[0])+' '+fmt(x[1])+'</span>').join('');
+ openM('<h3>📊 Post performance</h3><div class="quote">'+esc(p.t.slice(0,260))+'</div><div class="row sp" style="flex-wrap:wrap;margin:12px 0"><div><b>'+fmt(m.views)+'</b><div class="h">Estimated views</div></div><div><b>'+fmt(m.likes)+'</b><div class="h">Likes</div></div><div><b>'+fmt(m.replies)+'</b><div class="h">Replies</div></div><div><b>'+fmt(m.reactions)+'</b><div class="h">Reactions</div></div></div><div class="card"><b>'+m.rate.toFixed(2)+'%</b><div class="h">Estimated interaction rate</div><div class="stat"><span>Interactions</span><b>'+fmt(m.actions)+'</b></div><div class="stat"><span>Views per like</span><b>'+(m.likes?(m.views/m.likes).toFixed(1):'—')+'</b></div></div><p class="h">These numbers are calculated by the game from simulated views and saved engagement. They are not live social-media analytics.</p>'+(mix?'<h4>Reaction mix</h4><div class="row" style="flex-wrap:wrap">'+mix+'</div>':'')+(tags.length?'<p class="h">Hashtags: '+tags.map(esc).join(' · ')+'</p>':'')+'<button class="b" onclick="closeM()">Close</button>');
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a="poststats"]');if(!el)return;
+ openPostStats45(+el.dataset.p);
+});
+/* GPT_CREATOR_STUDIO_BATCH_45_END */
 
 </script>
 </body>
