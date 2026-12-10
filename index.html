@@ -3096,7 +3096,7 @@ tw=function(p,r,dp){
  let html=social50OldTw(p,r,dp);if(!r&&p&&p.a!=='me'){
  const id=p.id,booked=S.social50&&S.social50.bookmarkIds.includes(id);
  const extra='<div class="row" style="gap:6px;margin-top:5px"><button class="g" data-social50-post="bookmark" data-p="'+id+'">'+(booked?'Saved':'Bookmark')+'</button><button class="g" data-social50-post="report" data-p="'+id+'">Report</button></div>';
- const at=html.lastIndexOf('</div>');if(at>=0)html=html.slice(0,at)+extra+html.slice(at);
+ const at=html.lastIndexOf('</div></div>');if(at>=0)html=html.slice(0,at)+extra+html.slice(at);
  }return html;
 };
 document.addEventListener('click',e=>{
