@@ -132,7 +132,7 @@ const R=a=>a[Math.floor(Math.random()*a.length)];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const KEY='grandline_status_v1';
-const CAP=1e9;const ECON=100;
+const CAP=Number.MAX_SAFE_INTEGER;const ECON=100;
 const C={
 Luffy:{n:'Monkey D. Luffy',bg:'#e63946',hair:'#1b1b1b',hat:'straw'},
 Zoro:{n:'Roronoa Zoro',bg:'#2d6a4f',hair:'#3fae4a',hat:'none'},
@@ -343,6 +343,115 @@ const GPT_POST_BANK_31=[];
 })();
 NPCPOSTS.push(...GPT_POST_BANK_31);
 // GPT ADDED END — BATCH 31
+// GPT ADDED START — BATCH 32
+// 320 new NPC timeline posts built from varied full-sentence components.
+const GPT_POST_OPEN_32=[
+"Morning report from the Grand Line: the harbor is unusually busy today.",
+"Fresh dispatch from our island stop, where every street has a different story.",
+"Small update from the deck: the crew has been discussing this since sunrise.",
+"Today's island notes are ready, and the locals have plenty to say.",
+"Checking in between voyages because the timeline deserves a proper update.",
+"Word from the market is spreading faster than a Marine wanted poster.",
+"Another day at sea means another collection of strange and wonderful discoveries.",
+"Even a quiet afternoon can become memorable when the whole crew gets involved.",
+"Public notice from the waterfront: several interesting things happened before lunch.",
+"Writing this down before the next wave of chaos reaches the harbor."
+];
+const GPT_POST_EVENT_32=[
+"The shipwright finished a careful repair, and the entire crew inspected the result together.",
+"A traveling cook shared a new recipe that quickly became the day's main conversation.",
+"The market reopened after a short delay, bringing merchants and visitors back outside.",
+"A group of children organized a friendly race along the safest part of the beach.",
+"The lighthouse keeper reported seeing several distant sails beyond the evening horizon.",
+"An old map seller explained why the faded marks still matter to local sailors.",
+"The town library opened a small exhibit about voyages from earlier generations.",
+"A musician performed near the docks, and people stayed long after sunset.",
+"The weather changed suddenly, so everyone helped secure loose supplies before the rain.",
+"A visiting navigator compared notes with locals and discovered an unexpected route.",
+"The bakery prepared extra bread after hearing that another ship was arriving.",
+"A small garden project brought neighbors together to restore a neglected courtyard.",
+"The harbor office posted a notice about safer loading and cleaner walkways.",
+"A young inventor demonstrated a clever tool made from ordinary ship supplies.",
+"The island festival committee invited every visiting crew to contribute one tradition.",
+"A group of sailors returned a lost bag and refused to accept a reward.",
+"The town's notice board filled with helpful offers, travel tips, and event reminders.",
+"A quiet conversation about old legends turned into a lively public discussion.",
+"The crew helped a shop owner organize supplies before the afternoon crowd arrived.",
+"A local guide shared the history behind a landmark most visitors walk past."
+];
+const GPT_POST_REACT_32=[
+"I liked seeing people cooperate without turning a simple task into a competition.",
+"It is refreshing when everyone shares useful information instead of keeping secrets.",
+"That kind of teamwork makes a long voyage feel a little less difficult.",
+"Several people offered different ideas, and the final plan became much stronger.",
+"The best discoveries often happen when someone takes time to listen carefully.",
+"I hope the next visitors treat the place with the same respect.",
+"Nobody needed a grand speech; everyone simply noticed what needed doing.",
+"That is exactly the sort of detail worth saving for later.",
+"The discussion stayed friendly, even when people had completely different opinions.",
+"It reminded me that every island has ordinary people worth learning about.",
+"Good planning made the whole afternoon smoother for workers and visitors alike.",
+"I would rather hear a useful local story than another exaggerated rumor.",
+"The smallest act of help can change the mood of an entire harbor.",
+"People are still sharing photos and notes from the event in the replies.",
+"It was nice to see experienced sailors encouraging the newer visitors.",
+"Everyone contributed something different, and somehow the pieces fit together.",
+"That moment deserves a place in the ship's journal for future crews.",
+"Sometimes the most interesting news is simply that everyone got home safely.",
+"I am glad someone recorded the details before the crowd moved on.",
+"The whole exchange made this island feel more welcoming than expected."
+];
+const GPT_POST_DETAIL_32=[
+"One merchant even offered directions so newcomers would not get lost near the docks.",
+"The old sign had been repaired, making the entrance easier for visitors to find.",
+"Someone brought extra water, while another person checked that the path stayed clear.",
+"The organizers promised to keep the event open to residents and travelers alike.",
+"A few practical suggestions were added to the public board before closing time.",
+"The conversation continued because each person remembered a different part of the story.",
+"Local workers explained the effort behind the scenes and answered every question patiently.",
+"The crew agreed to leave the area cleaner than they found it.",
+"By the end, several strangers had exchanged contacts and planned another community project.",
+"The final result was simple, useful, and better than the first plan.",
+"Even the busiest merchants paused to help when the unexpected request arrived.",
+"People shared supplies fairly, making sure nobody was left waiting without assistance.",
+"The guide explained the history without making the visitors feel embarrassed for asking.",
+"A few details were corrected, and the updated information reached the whole group.",
+"Everyone checked the schedule twice so the next team could continue smoothly.",
+"The shopkeeper thanked the visitors and placed the remaining supplies in storage.",
+"Someone suggested documenting the process so future crews could repeat it safely.",
+"The group kept the walkway open and made room for families passing through.",
+"An experienced sailor offered advice, then let the younger crew make the decision.",
+"The notice included a clear time, location, and contact for anyone interested."
+];
+const GPT_POST_END_32=[
+"Anyway, that is today's report; I will share another update after the next stop.",
+"More details may arrive later, but the important part is already worth remembering.",
+"If you were there, add your perspective so the timeline keeps the full story.",
+"That is all from this side of the sea; stay curious and travel kindly.",
+"I am keeping these notes because small moments deserve to be remembered too.",
+"Tomorrow brings another port, another set of people, and probably another surprise.",
+"Until the next dispatch, may every traveler find a safe place to rest.",
+"Consider this a reminder that the Grand Line is made of people, not just legends.",
+"The replies are open for corrections, memories, and other useful local recommendations.",
+"Signing off for now; the ship has another destination waiting beyond the horizon."
+];
+const GPT_POST_BANK_32=[];
+(function buildPostBank32(){
+ const authors=Array.from(new Set(Object.keys(CIV).concat(CREW,NPCPOSTS.map(x=>x[0]))));
+ for(let i=0;i<320;i++){
+  const parts=[
+   GPT_POST_OPEN_32[i%GPT_POST_OPEN_32.length],
+   GPT_POST_EVENT_32[(i*7+2)%GPT_POST_EVENT_32.length],
+   GPT_POST_REACT_32[(i*11+4)%GPT_POST_REACT_32.length],
+   GPT_POST_DETAIL_32[(i*13+6)%GPT_POST_DETAIL_32.length],
+   GPT_POST_END_32[(i*17+1)%GPT_POST_END_32.length]
+  ];
+  GPT_POST_BANK_32.push([authors[(i*3)%authors.length],parts.join(" ")+" [Harbor Dispatch "+String(i+1).padStart(3,"0")+"]"]);
+ }
+})();
+NPCPOSTS.push(...GPT_POST_BANK_32);
+// GPT ADDED END — BATCH 32
+
 
 Object.assign(C,{
 Law:{n:'Trafalgar D. Water Law',bg:'#5c4d00',hair:'#222',hat:'beanie'},
@@ -564,8 +673,7 @@ function needXP(l){return 50+l*30;}
 function addXP(n){n=Math.round(n*(1+passiveV('x')/100)*buffMult('x'));S.xp+=n;pop('+'+n+' XP','#4cc9f0');let up=0;while(S.xp>=needXP(S.level)){S.xp-=needXP(S.level);S.level++;S.sp++;up++;}
 if(up){sfx('up');confetti();toast('\uD83C\uDF89 <b>Level '+S.level+'!</b> +'+up+' Skill Point');pop('LEVEL UP!','#ff9f1c');}}
 function addFol(n){const before=S.followers;
-if(n>0&&(S.followers+n>CAP||S.followers>=975e6)){S.followers=Math.round(rnd(975e6,CAP));toast('\uD83D\uDD25 Viral controversy! Followers fluctuate near the 1B cap.');}
-else S.followers=Math.max(0,S.followers+n);
+S.followers=Math.max(0,S.followers+n);
 const d=S.followers-before;if(d>0)S.cash=(S.cash||0)+Math.min(2500,5+Math.round(Math.sqrt(d)))*ECON;pop((d>=0?'+':'-')+fmt(Math.abs(d))+' Followers',d>=0?'#2ecc71':'#e63946');S.hist=S.hist||[];const lh=S.hist[S.hist.length-1];if(!lh||Date.now()-lh.t>20000||Math.abs(S.followers-lh.f)>lh.f*.05){S.hist.push({t:Date.now(),f:S.followers});if(S.hist.length>80)S.hist.shift();}checkBounty();return d;}
 function checkBounty(){const t=1e7+Math.pow(S.followers/CAP,.55)*5.4e9*Math.min(1,.4+S.level/40)+S.bBonus;
 const nb=Math.min(5.6e9,Math.max(S.bounty,Math.round(t)));const old=S.bounty;S.bounty=nb;{const rk=rankOf(nb);if(S.rank&&S.rank!==rk)toast('\uD83C\uDFC5 New rank: <b>'+rk+'</b>');S.rank=rk;}
@@ -1681,7 +1789,27 @@ u8|util|Fame Flyer|300|+1.5% followers.|f+1.5%
 k1|gift|Gift Box (Small)|80|+1 affinity (6 people), +1 crew trust.|ar+1;l+1
 k2|gift|Gift Box (Medium)|200|+3 affinity (6 people), +2 crew trust.|ar+3;l+2
 k3|gift|Gift Box (Large)|500|+6 affinity (6 people), +4 crew trust.|ar+6;l+4
-k4|gift|Luxury Hamper|1200|+10 affinity, +6 crew trust, +1% followers.|ar+10;l+6;f+1%`.split('\n').map(l=>{const a=l.split('|');return{id:a[0],cat:a[1],n:a[2],c:+a[3],d:a[4],e:a[5]};});
+k4|gift|Luxury Hamper|1200|+10 affinity, +6 crew trust, +1% followers.|ar+10;l+6;f+1%
+r11|rig|Grand Line Reinforcement|25000|Permanent +5% follower gain.|P:f5
+r12|rig|Adam Wood Keel|40000|Permanent +8% follower gain.|P:f8
+r13|rig|Poseidon Navigation Array|55000|Permanent +12% follower gain.|P:f12
+r14|rig|Mythic Sail System|75000|Permanent +15% follower gain.|P:f15
+r15|rig|Conqueror Figurehead|100000|Permanent +20% follower gain and +5 Aura.|P:f20;P:a5
+r16|rig|Thousand Sunny Overhaul|150000|Permanent +25% follower gain and +10% XP.|P:f25;P:x10
+r17|rig|World Navigator Core|200000|Permanent +30% follower gain and +10% earnings.|P:f30;P:e10
+r18|rig|Ancient Kingdom Engine|300000|Permanent +35% follower gain and +15% XP.|P:f35;P:x15
+r19|rig|Emperor-Class Hull|450000|Permanent +40% follower gain and +10 Aura.|P:f40;P:a10
+r20|rig|Final Sea Flagship|650000|Permanent +50% follower gain and +20% earnings.|P:f50;P:e20
+r21|rig|Celestial Compass|800000|Permanent +25% XP and +15% earnings.|P:x25;P:e15
+r22|rig|Haki Resonance Mast|950000|Permanent +20 Aura and +20% follower gain.|P:a20;P:f20
+r23|rig|Grand Fleet Signal Tower|1200000|Permanent +60% follower gain.|P:f60
+r24|rig|World Economy Ledger|1400000|Permanent +40% earnings and +15% XP.|P:e40;P:x15
+r25|rig|Sea King Defensive Array|1600000|Permanent +25 Aura and +25% follower gain.|P:a25;P:f25
+r26|rig|Dawnbreaker Sail|1900000|Permanent +75% follower gain.|P:f75
+r27|rig|Pirate King Observatory|2200000|Permanent +50% XP and +30% earnings.|P:x50;P:e30
+r28|rig|All Blue Grand Galley|2500000|Permanent +35 Aura and +35% follower gain.|P:a35;P:f35
+r29|rig|Void Century Archive|3000000|Permanent +60% XP and +40% earnings.|P:x60;P:e40
+r30|rig|Pirate King Legacy Core|5000000|Permanent +100% follower gain, +50% XP, and +50% earnings.|P:f100;P:x50;P:e50`.split('\n').map(l=>{const a=l.split('|');return{id:a[0],cat:a[1],n:a[2],c:+a[3],d:a[4],e:a[5]};});
 const ITEM_BY={};ITEMS.forEach(i=>{ITEM_BY[i.id]=i;});
 const CATN={food:'\uD83C\uDF59 Food',med:'\uD83D\uDC8A Medicine',boost:'\u26A1 Boosts',ship:'\uD83D\uDEE0\uFE0F Repairs',rig:'\uD83D\uDEA2 Ship Rigs',creator:'\uD83C\uDFA5 Creator Gear',gear:'\uD83E\uDDE5 Gear',hat:'\uD83C\uDFA9 Hats',frame:'\uD83D\uDDBC\uFE0F Frames',title:'\uD83C\uDFF7\uFE0F Titles',util:'\uD83E\uDDF0 Utility',gift:'\uD83C\uDF81 Gift Boxes'};
 function itemKind(it){return ['rig','creator','gear'].includes(it.cat)?'own':(['hat','frame','title'].includes(it.cat)?'cos':'use');}
