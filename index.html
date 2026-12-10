@@ -1213,12 +1213,92 @@ function addNpcStoryCircle(post){
  scene.turns.forEach((turn,index)=>{
   const who=turn.role==="storyteller"?storyteller:(index===1?R(listeners):R(listeners));
   const reply=mkReply(who,turn.text);
+  reply.storyMemory={title:scene.title,role:turn.role,part:index+1};
   if(parent)reply.to=parent.id;
   post.replies.push(reply);
   parent=reply;
  });
 }
 // GPT ADDED END — BATCH 29
+
+
+
+// GPT ADDED START — BATCH 30
+// NPCs recall earlier story circles from the feed and continue the discussion later.
+const GPT_STORY_MEMORY_30=[
+ "I keep thinking about the part where the crew found the first clue.",
+ "That story came back to me today. The ending was kinder than I expected.",
+ "I remember everyone guessing what the strange sign meant. We were all wrong at first.",
+ "The detail about the old sailor still feels important. I wonder what happened to the friend.",
+ "I was talking about that island earlier and someone remembered a different version.",
+ "That little promise in the story deserves to be remembered.",
+ "I liked how the crew listened before deciding what the clue meant.",
+ "The story sounded mysterious at first, but the people behind it made it meaningful.",
+ "I still have a question about the journal. Did anyone ever learn who wrote it?",
+ "That story reminds me that a small detail can change the whole explanation.",
+ "I remember the listeners asking for one more part. The storyteller really delivered.",
+ "Someone brought up that old tale again and now the whole crew is discussing it.",
+ "I wonder if the person who left the message ever heard that it was found.",
+ "The funniest part was how confident our first guesses were.",
+ "I did not expect that story to turn into something about friendship.",
+ "The crew should tell that story to new visitors. It says a lot about this sea.",
+ "I remember the quiet moment before the final clue. That made the reveal work.",
+ "We should ask the storyteller if there was another chapter.",
+ "That tale has been stuck in my head since the group chat.",
+ "I like stories where everyone adds a memory instead of talking over each other.",
+ "The ending made me rethink the first scene. That is a good kind of story.",
+ "I heard someone mention the lantern again. Guess it became part of the crew's lore.",
+ "I want to know what happened after everyone left the island.",
+ "That old mystery feels less lonely now that the crew shared it.",
+ "The best part was watching the listeners slowly understand what was happening.",
+ "I remember the clue, but I want to hear what the locals thought about it.",
+ "We should keep a record of these stories. The little details are easy to forget.",
+ "Someone new asked about the tale, so I tried explaining it from memory.",
+ "I wonder whether another crew has a story connected to that place.",
+ "That conversation proved that listening can be just as important as telling.",
+ "I still remember the storyteller pausing before explaining the final page.",
+ "The crew has turned one strange discovery into a story everyone knows.",
+ "I hope the person in that story got the reunion they were waiting for.",
+ "The story deserves a second telling, especially now that we know the ending.",
+ "I remember how the listeners kept asking questions instead of rushing the ending.",
+ "That mystery made the island feel like it had a whole history before we arrived.",
+ "I want to hear the storyteller's version one more time, with all the details.",
+ "The group chat got quiet when the important part came up. Everyone was listening.",
+ "It is funny how one old story can bring different crew members into the same conversation.",
+ "We should ask the others what detail they remember most."
+];
+function addNpcStoryMemory(post){
+ if(!post||!Array.isArray(post.replies)||!Array.isArray(S.feed)||Math.random()>.34)return;
+ const memories=[];
+ for(const oldPost of S.feed){
+  if(!oldPost||oldPost.id===post.id||!Array.isArray(oldPost.replies))continue;
+  for(const reply of oldPost.replies){
+   if(reply&&reply.storyMemory&&reply.storyMemory.title){
+    memories.push({title:reply.storyMemory.title,role:reply.storyMemory.role,text:reply.t,author:reply.a,post:oldPost});
+   }
+  }
+ }
+ if(!memories.length)return;
+ const memory=R(memories),cast=CIVK.concat(CREW).filter(x=>x!==post.a&&x!==memory.author);
+ if(cast.length<2)return;
+ const first=R(cast),second=R(cast.filter(x=>x!==first));
+ const title=memory.title;
+ const excerpt=(memory.text||"").replace(/\s+/g," ").slice(0,115);
+ const turns=[
+  {a:first,t:R(GPT_STORY_MEMORY_30)+" I mean the tale called “"+title+"”."},
+  {a:second,t:"I remember that one too. "+(excerpt?("The part about “"+excerpt+(memory.text.length>115?"…":"")+"” stayed with me."):"The ending stayed with me.")+" Did we ever hear what happened next?"},
+  {a:first,t:"Not yet, but we should ask @"+String(memory.author)+" to tell us more when they return."},
+  {a:second,t:"Until then, let's keep the story alive. Someone new might have a detail we missed."}
+ ];
+ let parent=null;
+ turns.forEach(turn=>{
+  const reply=mkReply(turn.a,turn.t);
+  reply.storyCallback={title,sourcePost:memory.post.id};
+  if(parent)reply.to=parent.id;
+  post.replies.push(reply);parent=reply;
+ });
+}
+// GPT ADDED END — BATCH 30
 
 const REPLY_WORD_TARGET=100000;
 const RANKS=[[0,'Rookie Pirate'],[5e7,'Rising Rookie'],[1e8,'Supernova'],[3e8,'Notorious Pirate'],[1e9,'Worst Generation Star'],[2e9,'Warlord-class'],[3.5e9,'Yonko Commander'],[5e9,'Emperor of the Seas'],[5.6e9,'Pirate King Candidate']];
@@ -2134,7 +2214,7 @@ const bonus=R(['aura','humor','followers']);if(bonus==='aura'){S.stats.aura+=.8;
 checkQuests(text,false,j&&j.quests_done);mine.out=outOf(b);pushNews(j&&j.news);if(dmx)setTimeout(()=>aiDM(dmx),2000);save();renderAll();
 deliver(p,list,()=>{if(S.set.banter)setTimeout(()=>banterOn(p),900);if(BIG.includes(target))toast('\uD83C\uDFA3 You baited <b>'+esc(nm(target))+'</b> into replying!');save();renderAll();});});}
 function simPost(silent){const e=R(NPCPOSTS);const p={id:S.nid++,a:e[0],t:e[1],ts:Date.now(),likes:Math.floor(rnd(500,60000)),replies:[],typ:[]};if(Math.random()<.2){const q=R(POLLS);p.a=R(['GrandLineGossip','BigNewsMorgans','SabaodyRookie','EastBlueFoodie']);p.t='\uD83D\uDCCA '+q[0];p.poll={vote:null,o:q.slice(1).map(x=>({t:x,v:Math.floor(rnd(300,5000))}))};}
-const n=1+Math.floor(Math.random()*3);const info=analyze(e[1]);for(let i=0;i<n;i++){const h=R(CIVK.concat(CREW));if(h!==e[0])p.replies.push(mkReply(h,lineFor(h,info)));}addNpcGroupConversation(p,info);addNpcStoryCircle(p);
+const n=1+Math.floor(Math.random()*3);const info=analyze(e[1]);for(let i=0;i<n;i++){const h=R(CIVK.concat(CREW));if(h!==e[0])p.replies.push(mkReply(h,lineFor(h,info)));}addNpcGroupConversation(p,info);addNpcStoryCircle(p);addNpcStoryMemory(p);
 S.feed.unshift(p);if(S.feed.length>80)S.feed.length=80;if(!silent)toast('\uD83C\uDF0A New activity from <b>'+esc(nm(e[0]))+'</b>');save();renderAll();}
 function badge(h){if(h==='me')return S.followers>=1e6?'<span class="vf" style="color:#ffd166">\u2714</span>':'';return C[h]?'<span class="vf">\u2714</span>':'';}
 function outHTML(o){if(!o)return'';const b=[];if(o.f)b.push((o.f>0?'+':'-')+fmt(Math.abs(o.f))+' followers');if(o.x>0)b.push('+'+o.x+' XP');if(o.a>0)b.push('+'+o.a+' Aura');if(o.h>0)b.push('+'+o.h+' Humor');if(o.c>0)b.push('+'+o.c+' Chaos');return b.length?'<div class="out">\uD83D\uDCC8 '+b.join(' \u00B7 ')+'</div>':'';}
