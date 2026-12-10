@@ -96,6 +96,21 @@ html.amoled .tw,html.amoled .thread,html.amoled .dmr{border-color:#1a1a1a}
 .cf{position:fixed;top:-30px;z-index:96;pointer-events:none;animation:fall 2.6s linear forwards}@keyframes fall{to{transform:translateY(112vh) rotate(540deg);opacity:.85}}
 .badge{background:#e63946;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px}@keyframes pop2{50%{transform:scale(1.45)}}.acts button.liked{animation:pop2 .35s}
 #shopov{position:fixed;inset:0;background:#0f1115;z-index:70;display:none;overflow:auto}#shopov.on{display:block}.sh2{max-width:480px;margin:0 auto;padding:12px}html.light #shopov,html.amoled #shopov{background:#000}
+
+/* GPT_FEED_COMMAND_CENTER_BATCH_48 */
+#feedControls48{padding:9px 12px;background:#12151b;border-bottom:1px solid #252b36}
+#feedControls48 .fc48row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#feedControls48 select{width:auto;max-width:48%;flex:1;margin:0;padding:7px 9px;font-size:12px}
+#feedControls48 button{font-size:11px;padding:6px 9px}
+#feedControls48 .fc48meta{font-size:11px;color:#8791a4;margin-top:7px}
+#feed.fc48compact .thread>.tw{padding-top:7px;padding-bottom:7px}
+#feed.fc48compact .thread>.tw .pimg{max-height:190px}
+#feed .thread.fc48hidden{display:none!important}
+#feed .thread>.tw .body{min-width:0;overflow-wrap:anywhere}
+#feed .thread>.tw .pt{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;max-width:100%}
+#feed .thread>.tw .acts{flex-wrap:wrap;max-width:100%}
+@media(max-width:360px){#feed .thread>.tw{gap:7px;padding-left:9px;padding-right:9px}#feed .thread>.tw .acts{gap:3px}#feed .thread>.tw .acts button{font-size:11px;padding:5px 3px}}
+/* GPT_FEED_COMMAND_CENTER_BATCH_48_END */
 </style>
 </head>
 <body>
@@ -2773,7 +2788,7 @@ function inlineForm(p,r){if(!(inl&&inl.p===p.id&&(inl.r||null)===(r?r.id:null)))
 return '<div class="inl"><textarea id="inl" rows="2" placeholder="Reply to @'+esc(hd(o.a))+'...">'+esc(inlDraft)+'</textarea>'+sugHTML('inl')+'<div class="row sp"><button class="g" data-a="inlcancel">Cancel</button><button class="b" data-a="inlsend">Reply</button></div></div>';}
 function treeHTML(p){const ids={};p.replies.forEach(r=>ids[r.id]=1);const kids={};const roots=[];p.replies.forEach(r=>{if(r.to&&ids[r.to])(kids[r.to]=kids[r.to]||[]).push(r);else roots.push(r);});
 const lim=p.open?roots.length:Math.min(roots.length,5);let h=(roots.length>lim?'<button class="g" style="margin:6px 0 6px 40px" data-a="more" data-p="'+p.id+'">Show '+(roots.length-lim)+' earlier replies</button>':'');(function walk(list,d){list.forEach(r=>{h+=tw(p,r,d);if(kids[r.id])walk(kids[r.id],d+1);});})(roots.slice(roots.length-lim),0);return h;}
-function renderFeed(){{const sd=$('#stories');if(sd)sd.innerHTML=storiesHTML();}if($('#inl'))inlDraft=$('#inl').value;const nw=S.feed.find(p=>p.a==='BigNewsMorgans');$('#news').innerHTML=nw?'\uD83D\uDCF0 <b>BREAKING</b> '+rich(nw.t):'';const list=S.feed.filter(p=>(feedTab==='all'||p.a==='me'||CREW.includes(p.a))&&!(S.muted||[]).includes(p.a)&&(!feedQ||(p.t+' '+p.a+' '+nm(p.a)).toLowerCase().includes(feedQ)));
+function renderFeed(){{const sd=$('#stories');if(sd)sd.innerHTML=storiesHTML();}if($('#inl'))inlDraft=$('#inl').value;const nw=S.feed.find(p=>p.a==='BigNewsMorgans');$('#news').innerHTML=nw?'\uD83D\uDCF0 <b>BREAKING</b> '+rich(nw.t):'';const list=S.feed.filter(p=>(feedTab==='all'||p.a==='me'||CREW.includes(p.a)||(S.friends||[]).includes(p.a))&&!(S.muted||[]).includes(p.a)&&(!feedQ||(p.t+' '+p.a+' '+nm(p.a)).toLowerCase().includes(feedQ)));
 list.sort((a,b)=>(b.id===S.pin)-(a.id===S.pin));$('#feed').innerHTML=list.map(p=>{let h='<div class="thread">'+tw(p);h+=treeHTML(p);
 (p.typ||[]).forEach(t=>{h+='<div class="typ" style="margin-left:40px">'+av(t,22)+esc(nm(t))+' is typing <span class="dots"><span></span><span></span><span></span></span></div>';});return h+'</div>';}).join('')||'<p class="h" style="padding:20px;text-align:center">Nothing here yet.</p>';
 const base={'#StrawHats':120000,'#MarineHQ':98000,'#GrandLine':76000,'#NewWorld':54000,'#BountyRush':43000};
@@ -3278,6 +3293,96 @@ document.addEventListener('click',e=>{
 })();
  /* GPT_CREATOR_CAMPAIGNS_BATCH_47_END */
 
+
+/* GPT_FEED_COMMAND_CENTER_BATCH_48
+   Smart feed sorting, category filters, muted-word filtering, compact mode and true follow-list feed. */
+(function(){
+ const defaults={sort:'latest',kind:'all',compact:false,hideMutedWords:true};
+ function prefs48(){
+  if(!S.feed48||typeof S.feed48!=='object')S.feed48={};
+  Object.keys(defaults).forEach(k=>{if(S.feed48[k]===undefined)S.feed48[k]=defaults[k];});
+  return S.feed48;
+ }
+ function category48(p){
+  const t=String(p.t||'').toLowerCase();
+  if(p.poll)return 'polls';
+  if(p.img)return 'photos';
+  if(/^grandlinesports|sports desk|sports update|\bsports\b/.test((p.a||'').toLowerCase()+' '+t))return 'sports';
+  if(p.newsMeta||/^grandlinenews|bignews|news|report|breaking/.test((p.a||'').toLowerCase())||/\b(news|breaking|report|headline)\b/.test(t))return 'news';
+  if(CREW.includes(p.a))return 'crew';
+  return 'posts';
+ }
+ function score48(p){
+  const age=Math.max(0,(Date.now()-(p.ts||Date.now()))/3600000);
+  const likes=Math.max(0,Number(p.likes)||0),replies=(p.replies||[]).length;
+  const viral=p.viral?Math.max(0,likes*.8):0;
+  return (likes+replies*18+viral)/(1+age*.7);
+ }
+ function html48(){
+  const x=prefs48();
+  return '<div id="feedControls48"><div class="fc48row"><select id="fc48sort" aria-label="Sort feed"><option value="latest">Latest first</option><option value="trending">Trending now</option><option value="top">Most liked</option><option value="discussed">Most discussed</option></select><select id="fc48kind" aria-label="Filter feed"><option value="all">All posts</option><option value="crew">Straw Hat crew</option><option value="news">News</option><option value="sports">Sports</option><option value="photos">Photos</option><option value="polls">Polls</option></select><button class="g" id="fc48compact">'+(x.compact?'Comfort view':'Compact view')+'</button><button class="g" id="fc48reset">Reset</button></div><div class="fc48meta" id="fc48meta">Your feed preferences save automatically</div></div>';
+ }
+ const baseRender48=renderFeed;
+ renderFeed=function(){
+  baseRender48();
+  const trend=$('#trend');
+  if(trend&&!$('#feedControls48'))trend.insertAdjacentHTML('afterend',html48());
+  const x=prefs48(),sort=$('#fc48sort'),kind=$('#fc48kind'),feed=$('#feed');
+  if(sort)sort.value=x.sort;if(kind)kind.value=x.kind;
+  if(!feed)return;
+  feed.classList.toggle('fc48compact',!!x.compact);
+  const nodes=Array.from(feed.querySelectorAll(':scope > .thread'));
+  const byId=new Map((S.feed||[]).map(p=>[String(p.id),p]));
+  nodes.sort((a,b)=>{
+   const pa=byId.get(a.querySelector('[data-pid]')?.dataset.pid),pb=byId.get(b.querySelector('[data-pid]')?.dataset.pid);
+   if(!pa||!pb)return 0;
+   if(pa.id===S.pin)return -1;if(pb.id===S.pin)return 1;
+   if(x.sort==='trending')return score48(pb)-score48(pa);
+   if(x.sort==='top')return (Number(pb.likes)||0)-(Number(pa.likes)||0);
+   if(x.sort==='discussed')return (pb.replies||[]).length-(pa.replies||[]).length;
+   return (pb.ts||0)-(pa.ts||0);
+  });
+  nodes.forEach(n=>feed.appendChild(n));
+  let visible=0;
+  nodes.forEach(n=>{
+   const id=n.querySelector('[data-pid]')?.dataset.pid,p=byId.get(String(id));
+   let hide=false;
+   if(p&&x.kind!=='all'){
+    const c=category48(p);
+    hide=x.kind==='crew'?!CREW.includes(p.a):c!==x.kind;
+   }
+   if(p&&x.hideMutedWords){
+    const words=(S.social50&&S.social50.mutedWords)||[];
+    const text=String(p.t||'').toLowerCase();
+    if(words.some(w=>w&&text.includes(String(w).toLowerCase())))hide=true;
+   }
+   n.classList.toggle('fc48hidden',hide);
+   if(!hide)visible++;
+  });
+  const meta=$('#fc48meta');if(meta)meta.textContent=visible+' posts shown · '+nodes.length+' loaded · pinned posts stay on top';
+ };
+ document.addEventListener('change',e=>{
+  const x=prefs48();
+  if(e.target.id==='fc48sort'||e.target.id==='fc48kind'){
+   x[e.target.id==='fc48sort'?'sort':'kind']=e.target.value;save();renderFeed();
+  }
+ });
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#fc48compact')){
+   const x=prefs48();x.compact=!x.compact;save();renderFeed();return;
+  }
+  if(e.target.closest('#fc48reset')){
+   S.feed48={...defaults};save();renderFeed();toast('Feed preferences reset');return;
+  }
+ });
+ const oldTabClick48=document.querySelectorAll('[data-ft]');
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ft]');if(!b)return;
+  setTimeout(()=>{if(cur===0)renderFeed();},0);
+ });
+ prefs48();
+})();
+/* GPT_FEED_COMMAND_CENTER_BATCH_48_END */
 </script>
 </body>
 </html>
